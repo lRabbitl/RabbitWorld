@@ -2,7 +2,7 @@
 
 # Luís Fontão Coelho
 
-[LinkedIn](https://www.linkedin.com/in/luisfcpeixoto/) · [GitHub](https://github.com/lRabbitl)
+{{social:links}}
 
 Hey there! If you landed on this page, it means my profile, or something I've built, sparked a bit of your curiosity. So the least I can say is thank you, and I hope you find something here worth your time (or at least mildly entertaining). Without further ado, let me tell you what I had in mind when I built **RabbitWorld**.
 

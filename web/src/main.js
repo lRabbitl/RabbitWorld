@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Fontão Coelho (⛲🐇)
 
 import { mountFundamentalsDemos } from "./fundamentalsDemos.js?v=44";
-import { renderMarkdown } from "./markdown.js?v=39";
+import { renderMarkdown } from "./markdown.js?v=46";
 import { OrbitViewport3D } from "./orbit3d.js?v=39";
 import { K_J_TO_MJ } from "./physicsConstants.js?v=39";
 import { formatDistanceKm, formatNumber, formatPeriodS, formatSpeedMps } from "./units.js?v=39";
@@ -16,8 +16,9 @@ const ASCII_LOGO = `<pre class="ascii-logo">
 </pre>`;
 
 const ABOUT_ACTIONS = `<div class="quick-links">
-  <button class="nv-btn" data-nav="orbital">🛰️ Open physics/orbital/two-body</button>
-  <button class="nv-btn" data-nav="blog">📝 Read blog/why-cpp-wasm.md</button>
+  <button class="nv-btn" data-nav="fundamentals">📄 Open physics/fundamentals/gravity-and-forces.md</button>
+  <!-- <button class="nv-btn" data-nav="orbital">🛰️ Open physics/orbital/two-body</button> -->
+  <!-- <button class="nv-btn" data-nav="blog">📝 Read blog/why-cpp-wasm.md</button> -->
 </div>`;
 
 const markdownPane = document.getElementById("markdown-pane");
