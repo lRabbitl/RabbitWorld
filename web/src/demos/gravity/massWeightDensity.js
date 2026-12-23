@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Fontão Coelho (⛲🐇)
 
-import { attachCanvasViewport, getHiDpiContext } from "./canvasHiDpi.js?v=42";
+import { attachCanvasViewport, getHiDpiContext, observeResize } from "../../core/canvas2d.js?v=53";
 import {
   K_FT_PER_NMI,
   K_GRAVITY_CONSTANT_SI,
@@ -14,8 +14,8 @@ import {
   K_PLANET_BODIES,
   K_SPEED_OF_LIGHT_MPS,
   K_SPHERE_VOLUME_FACTOR,
-} from "./physicsConstants.js?v=39";
-import { formatNumber } from "./units.js?v=39";
+} from "../../physics/constants.js?v=53";
+import { formatNumber } from "../../core/units.js?v=53";
 
 const K_CANVAS_DEFAULT_W = 760;
 const K_CANVAS_HEIGHT_PX = 310;
@@ -349,9 +349,6 @@ export function mountMassWeightDensityDemo(f_host, f_getUnits) {
   window.addEventListener("resize", render);
   f_host.addEventListener("rbwd:units-changed", render);
   viewport = attachCanvasViewport(canvasEl, render);
-  if (typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver(render);
-    ro.observe(canvasEl);
-  }
+  observeResize(canvasEl, render);
   render();
 }

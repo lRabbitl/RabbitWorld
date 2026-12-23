@@ -9,7 +9,7 @@ import {
   K_EARTH_RADIUS_KM,
   K_J_TO_MJ,
   K_MPS_TO_KMPS,
-} from "./physicsConstants.js?v=39";
+} from "../../physics/constants.js?v=53";
 
 const K_SCENE_SCALE = 1.0 / K_EARTH_RADIUS_KM;
 const K_ORBIT_CURVE_SEGMENTS = 256;

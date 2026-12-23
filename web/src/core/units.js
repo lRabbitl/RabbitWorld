@@ -8,7 +8,7 @@ import {
   K_MPS_TO_KMPS,
   K_MPS_TO_KNOTS,
   K_SECONDS_PER_MINUTE,
-} from "./physicsConstants.js?v=39";
+} from "../physics/constants.js?v=53";
 
 const K_SHORT_DISTANCE_KM_THRESHOLD = 10.0;
 

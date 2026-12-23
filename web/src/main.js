@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Fontão Coelho (⛲🐇)
 
-import { mountFundamentalsDemos } from "./fundamentalsDemos.js?v=44";
-import { renderMarkdown } from "./markdown.js?v=46";
-import { OrbitViewport3D } from "./orbit3d.js?v=39";
-import { K_J_TO_MJ } from "./physicsConstants.js?v=39";
-import { formatDistanceKm, formatNumber, formatPeriodS, formatSpeedMps } from "./units.js?v=39";
+import { mountFundamentalsDemos } from "./demos/fundamentalsRegistry.js?v=65";
+import { renderMarkdown } from "./core/markdown.js?v=55";
+import { OrbitViewport3D } from "./demos/orbital/orbit3d.js?v=53";
+import { K_J_TO_MJ } from "./physics/constants.js?v=53";
+import { formatDistanceKm, formatNumber, formatPeriodS, formatSpeedMps } from "./core/units.js?v=53";
 
 const ASCII_LOGO = `<pre class="ascii-logo">
   ____       _     _     _ _ __        __         _     _
@@ -74,11 +74,45 @@ function renderTelemetry(f_t) {
   `;
 }
 
-async function openPage(f_pageKey) {
+/**
+ * Converts a page key into its shareable URL hash route.
+ * @param {string} f_pageKey Page identifier in `pages.json`.
+ * @returns {string} Hash route string starting with `#/`.
+ */
+function pageToHash(f_pageKey) {
+  const page = pages[f_pageKey];
+  if (!page) return "#/hello-world";
+  return `#/${page.file.replace(/\.md$/, "")}`;
+}
+
+/**
+ * Resolves the active page key from `window.location.hash`, defaulting to `"home"`.
+ * @returns {string} Matching page key in `pages.json`.
+ */
+function resolvePageFromHash() {
+  const raw = window.location.hash.replace(/^#\/?/, "").replace(/\.md$/, "").trim().toLowerCase();
+  if (!raw) return "home";
+  for (const [key, page] of Object.entries(pages)) {
+    const slug = page.file.replace(/\.md$/, "").toLowerCase();
+    if (key.toLowerCase() === raw || slug === raw) {
+      return key;
+    }
+  }
+  return "home";
+}
+
+async function openPage(f_pageKey, f_updateHash = true) {
   const page = pages[f_pageKey];
   if (!page) return;
   activePage = f_pageKey;
   statusFile.textContent = page.file;
+  document.title = `${page.file} | RabbitWorld`;
+  if (f_updateHash) {
+    const targetHash = pageToHash(f_pageKey);
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+  }
 
   document.querySelectorAll("[data-page]").forEach((el) => {
     el.classList.toggle("active", el.dataset.page === f_pageKey);
@@ -125,6 +159,7 @@ function runCommand(f_raw) {
   if (cmd === "hello" || cmd === "hello-world" || cmd === "home" || cmd === "about") openPage("home");
   else if (cmd === "blog") openPage("blog");
   else if (cmd === "fundamentals" || cmd === "gravity" || cmd === "forces") openPage("fundamentals");
+  else if (cmd === "rotation" || cmd === "rot" || cmd === "rotations" || cmd === "translations") openPage("rotation");
   else if (cmd === "orbital" || cmd === "orbit") openPage("orbital");
   else if (cmd === "units si") {
     unitSystemEl.value = "si";
@@ -206,7 +241,10 @@ function animate(f_now) {
 async function boot() {
   const resp = await fetch("content/pages.json", { cache: "no-store" });
   pages = await resp.json();
-  await openPage("home");
+  window.addEventListener("hashchange", () => {
+    openPage(resolvePageFromHash(), false);
+  });
+  await openPage(resolvePageFromHash(), true);
   updateLabels();
   requestAnimationFrame(animate);
 }

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Fontão Coelho (⛲🐇)
 
-import { attachCanvasViewport, getHiDpiContext } from "./canvasHiDpi.js?v=42";
+import { attachCanvasViewport, getHiDpiContext } from "../../core/canvas2d.js?v=53";
 import {
   K_GRAVITY_CONSTANT_SI,
   K_KG_TO_LBM,
   K_M_TO_FT,
   K_N_TO_LBF,
-} from "./physicsConstants.js?v=39";
-import { formatNumber } from "./units.js?v=39";
+} from "../../physics/constants.js?v=53";
+import { formatNumber } from "../../core/units.js?v=53";
 
 const K_SPACE_DEFAULT_W = 500;
 const K_CANVAS_DEFAULT_W = 760;
