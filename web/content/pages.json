@@ -17,6 +17,12 @@
     "hasViewport": false,
     "showLogo": false
   },
+  "rotation": {
+    "file": "physics/fundamentals/rotations-and-translations.md",
+    "mdPath": "content/physics/fundamentals/rotations-and-translations.md",
+    "hasViewport": false,
+    "showLogo": false
+  },
   "orbital": {
     "file": "physics/orbital/two-body.orb",
     "mdPath": "content/physics/orbital/two-body.md",

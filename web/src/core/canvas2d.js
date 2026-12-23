@@ -97,3 +97,45 @@ export function attachCanvasViewport(f_canvas, f_onChange) {
     reset,
   };
 }
+
+/**
+ * Registers a ResizeObserver on `f_el` that invokes `f_onResize` while `f_el` remains mounted.
+ * @param {HTMLElement} f_el Observed element.
+ * @param {() => void} f_onResize Callback invoked on size changes.
+ * @returns {void}
+ */
+export function observeResize(f_el, f_onResize) {
+  if (typeof ResizeObserver === "undefined") return;
+  const ro = new ResizeObserver(() => {
+    if (document.body.contains(f_el)) {
+      f_onResize();
+    }
+  });
+  ro.observe(f_el);
+}
+
+/**
+ * Draws a uniform Cartesian background grid on a 2D canvas.
+ * @param {CanvasRenderingContext2D} f_ctx Target 2D context.
+ * @param {number} f_w Logical width (px).
+ * @param {number} f_h Logical height (px).
+ * @param {number} f_stepPx Grid spacing (px).
+ * @param {string} f_color Stroke color CSS string.
+ * @returns {void}
+ */
+export function drawCartesianGrid(f_ctx, f_w, f_h, f_stepPx, f_color) {
+  f_ctx.strokeStyle = f_color;
+  f_ctx.lineWidth = 1;
+  for (let gx = f_stepPx; gx < f_w; gx += f_stepPx) {
+    f_ctx.beginPath();
+    f_ctx.moveTo(gx, 0);
+    f_ctx.lineTo(gx, f_h);
+    f_ctx.stroke();
+  }
+  for (let gy = f_stepPx; gy < f_h; gy += f_stepPx) {
+    f_ctx.beginPath();
+    f_ctx.moveTo(0, gy);
+    f_ctx.lineTo(f_w, gy);
+    f_ctx.stroke();
+  }
+}

@@ -22,3 +22,23 @@ cc_test(
         "@mp-units//:mp-units",
     ],
 )
+
+cc_library(
+    name = "rotation",
+    hdrs = [
+        "include/rbwd/math/rotation.hpp",
+        "include/rbwd/math/rotation.inl",
+    ],
+    includes = ["include"],
+    visibility = ["//visibility:public"],
+    deps = [":vec3"],
+)
+
+cc_test(
+    name = "rotation_test",
+    srcs = ["tests/rbwd/math/rotation_test.cpp"],
+    deps = [
+        ":rotation",
+        "@googletest//:gtest_main",
+    ],
+)

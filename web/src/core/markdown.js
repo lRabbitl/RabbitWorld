@@ -97,14 +97,11 @@ export function renderMarkdown(f_markdown) {
       html.push(`<div data-demo="${demoMatch[1]}"></div>`);
       continue;
     }
-    if (line.startsWith("# ")) {
+    const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+    if (headingMatch) {
       closeList();
-      html.push(`<h1>${formatInline(line.slice(2))}</h1>`);
-      continue;
-    }
-    if (line.startsWith("## ")) {
-      closeList();
-      html.push(`<h2>${formatInline(line.slice(3))}</h2>`);
+      const level = headingMatch[1].length;
+      html.push(`<h${level}>${formatInline(headingMatch[2])}</h${level}>`);
       continue;
     }
     if (line.startsWith("- ")) {
