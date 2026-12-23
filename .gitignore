@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fontão Coelho (⛲🐇)
+
+bazel-*
+compose.override.yaml
+user_artifacts/
+web/private_assets/
+.env
+*.swp
+*~
+__pycache__/

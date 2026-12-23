@@ -1,0 +1,26 @@
+{
+  "home": {
+    "file": "hello-world.md",
+    "mdPath": "content/hello-world.md",
+    "hasViewport": false,
+    "showLogo": true
+  },
+  "blog": {
+    "file": "blog/why-cpp-wasm.md",
+    "mdPath": "content/blog/why-cpp-wasm.md",
+    "hasViewport": false,
+    "showLogo": false
+  },
+  "fundamentals": {
+    "file": "physics/fundamentals/gravity-and-forces.md",
+    "mdPath": "content/physics/fundamentals/gravity-and-forces.md",
+    "hasViewport": false,
+    "showLogo": false
+  },
+  "orbital": {
+    "file": "physics/orbital/two-body.orb",
+    "mdPath": "content/physics/orbital/two-body.md",
+    "hasViewport": true,
+    "showLogo": false
+  }
+}

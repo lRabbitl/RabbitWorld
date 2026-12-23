@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fontão Coelho (⛲🐇)
+# Copy this file to `compose.override.yaml` (gitignored) to customize local
+# mounts or run an optional LLM/agent container alongside `dev`.
+
+services:
+  dev:
+    volumes:
+      - ./user_artifacts:/workspace/user_artifacts

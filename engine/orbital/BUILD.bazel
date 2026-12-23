@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fontão Coelho (⛲🐇)
+
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+cc_library(
+    name = "two_body",
+    hdrs = [
+        "include/rbwd/orbital/two_body.hpp",
+        "include/rbwd/orbital/two_body.inl",
+    ],
+    includes = ["include"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//engine/core:gravity",
+        "//engine/math:vec3",
+    ],
+)
+
+cc_test(
+    name = "two_body_test",
+    srcs = ["tests/rbwd/orbital/two_body_test.cpp"],
+    deps = [
+        ":two_body",
+        "@googletest//:gtest_main",
+    ],
+)

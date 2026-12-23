@@ -1,0 +1,9 @@
+.git
+.gitignore
+bazel-*
+*.swp
+*.swo
+*~
+.DS_Store
+user_artifacts
+web/private_assets

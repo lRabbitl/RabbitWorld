@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fontão Coelho (⛲🐇)
+
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+cc_library(
+    name = "gravity",
+    hdrs = [
+        "include/rbwd/core/gravity.hpp",
+        "include/rbwd/core/gravity.inl",
+    ],
+    includes = ["include"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//engine/math:vec3",
+        "@mp-units//:mp-units",
+    ],
+)
+
+cc_test(
+    name = "gravity_test",
+    srcs = ["tests/rbwd/core/gravity_test.cpp"],
+    deps = [
+        ":gravity",
+        "@googletest//:gtest_main",
+    ],
+)

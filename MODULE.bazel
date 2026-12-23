@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fontão Coelho (⛲🐇)
+
+module(
+    name = "rabbitworld",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "rules_cc", version = "0.0.17")
+bazel_dep(name = "googletest", version = "1.15.2")
+bazel_dep(name = "mp-units", version = "2.5.0.bcr.0")

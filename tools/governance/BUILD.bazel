@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fontão Coelho (⛲🐇)
+
+sh_test(
+    name = "check_governance_test",
+    srcs = ["tests/rbwd/governance/run_governance_test.sh"],
+    data = [
+        "src/rbwd/governance/check_governance.py",
+        "src/rbwd/governance/copyright_scan.py",
+        "src/rbwd/governance/dependency_audit.py",
+        "tests/rbwd/governance/check_governance_test.py",
+    ],
+)

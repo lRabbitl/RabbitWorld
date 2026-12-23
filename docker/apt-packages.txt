@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fontão Coelho (⛲🐇)
+# Declarative Ubuntu 24.04 APT packages for RabbitWorld dev container.
+
+build-essential
+ca-certificates
+clang-format
+clang-tidy
+curl
+git
+python3

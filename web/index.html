@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Fontão Coelho (⛲🐇) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RabbitWorld — LazyVim Engineering Exploration</title>
+  <link rel="stylesheet" href="styles/lazyvim.css?v=17" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="nvim-frame">
+    <!-- Top Bufferline -->
+    <header class="bufferline">
+      <div class="tabs" id="buffer-tabs">
+        <button class="tab active" data-page="home"><span>~</span> hello-world.md</button>
+        <button class="tab" data-page="blog"><span>✎</span> blog/why-cpp-wasm.md</button>
+        <button class="tab" data-page="fundamentals"><span>•</span> physics/fundamentals/gravity-and-forces.md</button>
+        <button class="tab" data-page="orbital"><span>◎</span> physics/orbital/two-body.orb</button>
+      </div>
+      <div class="unit-controls" title="Presentation unit & precision selector">
+        <label>Units:
+          <select id="unit-system">
+            <option value="si" selected>SI (km, m/s)</option>
+            <option value="imp">Imperial/Aero (nmi, ft, kn)</option>
+          </select>
+        </label>
+        <label>Prec:
+          <select id="unit-precision">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+          </select>
+        </label>
+        <label>Fmt:
+          <select id="unit-format">
+            <option value="space-dot" selected>1 234.5</option>
+            <option value="dot-comma">1.234,5</option>
+            <option value="none-dot">1234.5</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Neo-tree + Active Buffer -->
+    <div class="workspace">
+      <aside class="neotree" aria-label="Explorer">
+        <div class="neotree-header">NEO-TREE  ~/rabbitworld</div>
+        <ul class="tree-list">
+          <li><button class="tree-item active" data-page="home">📄 hello-world.md</button></li>
+          <li class="tree-folder">▾ 📁 blog/</li>
+          <li><button class="tree-item indent" data-page="blog">📝 why-cpp-wasm.md</button></li>
+          <li class="tree-folder">▾ 📁 physics/</li>
+          <li class="tree-folder indent">▾ 📁 fundamentals/</li>
+          <li><button class="tree-item indent-2" data-page="fundamentals">📄 gravity-and-forces.md</button></li>
+          <li class="tree-folder indent">▾ 📁 orbital/</li>
+          <li><button class="tree-item indent-2" data-page="orbital">🛰️ two-body.orb</button></li>
+          <li class="tree-folder indent muted">▸ 📁 flight/ <span class="badge">soon</span></li>
+          <li class="tree-folder indent muted">▸ 📁 mechanisms/ <span class="badge">soon</span></li>
+        </ul>
+      </aside>
+
+      <main class="editor-area">
+        <section class="markdown-pane" id="markdown-pane"></section>
+        <section class="viewport-pane hidden" id="viewport-pane">
+          <div class="viewport-canvas-wrap" id="orbit-canvas"></div>
+          <div class="sim-controls">
+            <div class="btn-row">
+              <button id="btn-play" class="nv-btn">⏸ Pause (Space)</button>
+              <button id="btn-reset" class="nv-btn">↺ Reset (r)</button>
+            </div>
+            <label>Perigee Alt: <span id="lbl-perigee"></span>
+              <input id="inp-perigee" type="range" min="200" max="4000" step="50" value="500" />
+            </label>
+            <label>Eccentricity (e): <span id="lbl-ecc"></span>
+              <input id="inp-ecc" type="range" min="0" max="0.75" step="0.01" value="0.35" />
+            </label>
+            <label>Time Warp: <span id="lbl-warp"></span>
+              <input id="inp-warp" type="range" min="50" max="1500" step="50" value="400" />
+            </label>
+            <div class="telemetry-grid" id="telemetry-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Command Palette (:) -->
+    <div class="cmdline hidden" id="cmdline">
+      <span>:</span>
+      <input id="cmd-input" type="text" placeholder="hello-world | blog | orbital | units si | units imp" />
+    </div>
+
+    <!-- Bottom Lualine -->
+    <footer class="lualine">
+      <div class="lualine-left">
+        <span class="mode-badge" id="mode-badge">NORMAL</span>
+        <span class="file-path" id="status-file">hello-world.md</span>
+      </div>
+      <div class="lualine-mid" id="status-hint">Press ':' for commands · 'u' toggle units · 'Space' play/pause</div>
+      <div class="lualine-right">⛲🐇 Fontão Coelho</div>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js?v=44"></script>
+</body>
+</html>

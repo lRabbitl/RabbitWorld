@@ -1,0 +1,5 @@
+build --cxxopt=-std=c++20
+build --host_cxxopt=-std=c++20
+build --per_file_copt=^engine/.*@-Wall,-Wextra,-Wpedantic,-Werror
+build --experimental_convenience_symlinks=ignore
+test --test_output=errors

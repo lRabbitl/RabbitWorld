@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fontão Coelho (⛲🐇)
+
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+cc_library(
+    name = "vec3",
+    hdrs = [
+        "include/rbwd/math/vec3.hpp",
+        "include/rbwd/math/vec3.inl",
+    ],
+    includes = ["include"],
+    visibility = ["//visibility:public"],
+)
+
+cc_test(
+    name = "vec3_test",
+    srcs = ["tests/rbwd/math/vec3_test.cpp"],
+    deps = [
+        ":vec3",
+        "@googletest//:gtest_main",
+        "@mp-units//:mp-units",
+    ],
+)

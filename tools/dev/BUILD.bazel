@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fontão Coelho (⛲🐇)
+
+sh_test(
+    name = "check_docs_test",
+    srcs = ["tests/rbwd/dev/run_docs_test.sh"],
+    data = [
+        "src/rbwd/dev/check_docs.py",
+        "tests/rbwd/dev/check_docs_test.py",
+    ],
+)

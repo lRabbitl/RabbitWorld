@@ -1,0 +1,40 @@
+schema: spec-driven
+
+context: |
+  Project: RabbitWorld — an engineering exploration engine compiled from C++20 to WebAssembly.
+  Language: Write all persisted artifacts (specs, designs, tasks, code, comments, and documentation) in English.
+  Spec Taxonomy: Organize capabilities under domain subfolders in `openspec/specs/`: `dev-env/` (build, hooks, linting, benchmarks, versioning), `governance/` (MIT/SPDX copyright, third-party dependencies, anti-lock-in), `systems/` (ConOps, high-level system architecture), `physics/` (SI physical models, analytical validation benchmarks), `software/` (WASM bridge, runtime), and `ui/` (Neovim-style web frontend and visualizations).
+  Traceability: Keep traceability lightweight — `design.md` maps each spec to its implementation files and Bazel targets, and test files reference their spec path (`// Spec: openspec/specs/<domain>/<capability>/spec.md`). Verification (unit/invariant checks) and validation (analytical/ConOps benchmarks) live directly as `#### Scenario:` blocks inside each capability spec.
+  Licensing & Attribution: Use `MIT` (`SPDX-License-Identifier: MIT`) with `Copyright (c) 2026 Fontão Coelho (⛲🐇)`. All new generated/authored source files must carry this SPDX and copyright header. Avoid vendor lock-in and external proprietary dependencies.
+  Build & Portability: Use C++20 and Bazel as the build system. Everything must be Dockerized and reproducible across both x86_64 and ARM64 architectures.
+  Module Layout & Zero-Alloc C++: Every module in `engine/<module>/` and `tools/<module>/` must separate source and tests cleanly: C++ headers/inlines live in `include/rbwd/<module>/` (`.hpp` + `.inl` at the same level), `.cpp` files (only when strictly needed) in `src/rbwd/<module>/`, and tests in `tests/rbwd/<module>/`; Python/Shell tooling mirrors `src/rbwd/<module>/` and `tests/rbwd/<module>/`. Core `engine/` code must maximize `constexpr`/compile-time metaprogramming (`.hpp` + `.inl`) and avoid dynamic heap allocation (`new`, `std::vector`, `std::string`).
+  Coding & Documentation Standards: Use `rbwd::` namespace, `PascalCase` types, `camelCase` functions/locals, `m_camelCase` private members, `f_camelCase` parameters, and `k_camelCase` constants. Avoid magic numbers by extracting named, documented constants. Public C++ functions in `engine/**/*.hpp` must document `@param` (input reasoning), `@return` (output reasoning), and the underlying physical principle where applicable. Frontend JS modules in `web/src/*.js` must stay small and modular, avoid `var`, avoid magic numbers, and document exported functions with JSDoc `@param`/`@returns`.
+  Architecture Order: Build and verify the core physics/engineering engine first (pure C++, unit-tested) before adding WebAssembly bindings and the Neovim-inspired web portfolio frontend.
+  Easter Eggs & Tone: Keep technical code and math rigorous, but include subtle, playful physics easter eggs in comments/placeholders (e.g., in the gravity core module, note a placeholder/TODO for Quantum Gravity / String Theory / Theory of Everything to be added once humanity actually figures it out).
+  Portfolio Vision (future phases): A Neovim-style homepage with topic subfolders containing technical explanations and interactive WASM visualizations (mechanisms, planes, rockets, satellites, helicopters, and elliptical orbits of comets/asteroids).
+
+rules:
+  proposal:
+    - Keep proposals focused on a single deliverable milestone and explicitly state what is out of scope.
+    - Explicitly list any newly introduced third-party dependencies and assess vendor lock-in risk.
+  specs:
+    - Place capability specs under the matching domain folder (`dev-env/`, `governance/`, `systems/`, `physics/`, `software/`, or `ui/`).
+    - Include both verification scenarios (unit/invariant behavior) and, where applicable, validation scenarios (analytical/ConOps benchmarks) inside the capability spec.
+    - For `physics/` modules, specify SI units, coordinate frames (e.g., ECI/ECEF), and testable physical invariants (e.g., energy/angular momentum conservation).
+  design:
+    - Map each capability to its target files and Bazel targets for lightweight traceability.
+    - Document added algorithmic complexity (Big-O), potential code smells or maintenance risks, and third-party license/lock-in trade-offs.
+  tasks:
+    - Include Bazel build/test verification, `check_docs.py` and `check_governance.py` checks, multi-arch Docker (x86_64 / ARM64) checks where applicable, and SPDX/copyright header verification for new source files.
+
+operations:
+  apply:
+    guidance:
+      - Enforce `k_camelCase` for constants, zero magic numbers, and `@param`/`@return` (or JSDoc `@returns`) plus physical-principle docblocks on public C++ and exported JS functions.
+      - Run `python3 tools/governance/src/rbwd/governance/check_governance.py --root .` and `python3 tools/dev/src/rbwd/dev/check_docs.py --root .` after edits.
+      - Run `node --check` on any modified `web/src/*.js` file.
+      - Run `docker compose run --rm dev bazel test //...` (and `docker compose run --rm dev tools/dev/src/rbwd/dev/lint.sh` when C++ files change) before marking implementation tasks complete.
+  archive:
+    guidance:
+      - Sync delta specs into `openspec/specs/` and run `openspec validate --specs` before archiving.
+      - Confirm every item in `tasks.md` is `[x]` with observed command output before moving the change to `openspec/changes/archive/`.
