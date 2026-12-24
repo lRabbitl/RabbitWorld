@@ -3,9 +3,15 @@
 
 import { mountMassWeightDensityDemo } from "./gravity/massWeightDensity.js?v=53";
 import { mountMutualAttractionDemo } from "./gravity/mutualAttraction.js?v=53";
-import { mountF117AxesDemo, mountF117EulerDemo, mountF117QuaternionDemo } from "./rotation/f117EulerAndQuat.js?v=54";
+import {
+  mountF117AxesDemo,
+  mountF117ByoDemo,
+  mountF117EulerDemo,
+  mountF117QuaternionDemo,
+  mountSphereSlerpDemo,
+} from "./rotation/f117EulerAndQuat.js?v=77";
 import { mountRotation2dDinoDemo, mountRotation2dTranslateDemo } from "./rotation/gridAndDino2d.js?v=58";
-import { mountRotationPerspectiveDemo } from "./rotation/perspective3d.js?v=65";
+import { mountRotationPerspectiveDemo } from "./rotation/perspective3d.js?v=72";
 
 /**
  * Mounts interactive fundamentals demos inside `[data-demo]` placeholders within `f_root`.
@@ -37,4 +43,10 @@ export function mountFundamentalsDemos(f_root, f_getUnits) {
 
   const f117QuatHost = f_root.querySelector('[data-demo="rotation-f117-quat"]');
   if (f117QuatHost) mountF117QuaternionDemo(f117QuatHost);
+
+  const sphereSlerpHost = f_root.querySelector('[data-demo="rotation-sphere-slerp"]');
+  if (sphereSlerpHost) mountSphereSlerpDemo(sphereSlerpHost);
+
+  const f117ByoHost = f_root.querySelector('[data-demo="rotation-f117-byo"]');
+  if (f117ByoHost) mountF117ByoDemo(f117ByoHost);
 }

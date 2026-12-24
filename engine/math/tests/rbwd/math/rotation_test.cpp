@@ -95,4 +95,29 @@ TEST(RotationMathTest, QuaternionHandlesNinetyDegreePitchWithoutSingularity) {
     EXPECT_NEAR(combined.toMat3().determinant(), 1.0, k_tol);
 }
 
+TEST(RotationMathTest, QuaternionSlerpInterpolatesMidpointAndShortestArc) {
+    const Quaternion<double> qStart = Quaternion<double>::identity();
+    const Quaternion<double> qEnd = Quaternion<double>::fromAxisAngle(
+        Vec3<double>{0.0, 1.0, 0.0}, degreesToRadians(k_rightAngleDeg));
+    const Quaternion<double> qAntipodal{-qEnd.w, -qEnd.x, -qEnd.y, -qEnd.z};
+
+    const Quaternion<double> qMid = Quaternion<double>::slerp(qStart, qAntipodal, 0.5);
+    const Quaternion<double> qExpected = Quaternion<double>::fromAxisAngle(
+        Vec3<double>{0.0, 1.0, 0.0}, degreesToRadians(k_rightAngleDeg * 0.5));
+
+    EXPECT_NEAR(qMid.norm(), 1.0, k_tol);
+    EXPECT_NEAR(std::abs(qMid.w), std::abs(qExpected.w), k_tol);
+    EXPECT_NEAR(std::abs(qMid.y), std::abs(qExpected.y), k_tol);
+}
+
+TEST(RotationMathTest, QuaternionSlerpHandlesNearIdenticalQuaternions) {
+    const Quaternion<double> qA = Quaternion<double>::identity();
+    const Quaternion<double> qB =
+        Quaternion<double>::fromAxisAngle(Vec3<double>{1.0, 0.0, 0.0}, degreesToRadians(0.5));
+
+    const Quaternion<double> qHalf = Quaternion<double>::slerp(qA, qB, 0.5);
+    EXPECT_NEAR(qHalf.norm(), 1.0, k_tol);
+    EXPECT_GT(qHalf.w, 0.999);
+}
+
 }  // namespace

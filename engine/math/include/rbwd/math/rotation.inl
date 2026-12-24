@@ -176,6 +176,45 @@ Mat3<T> Quaternion<T>::toMat3() const noexcept {
     }}};
 }
 
+template <typename T>
+Quaternion<T> Quaternion<T>::slerp(const Quaternion<T>& f_a, const Quaternion<T>& f_b,
+                                   T f_t) noexcept {
+    const T clampedT = f_t < T{0} ? T{0} : (f_t > T{1} ? T{1} : f_t);
+    const Quaternion<T> qa = f_a.normalized();
+    Quaternion<T> qb = f_b.normalized();
+
+    T dot = qa.w * qb.w + qa.x * qb.x + qa.y * qb.y + qa.z * qb.z;
+    if (dot < T{0}) {
+        qb = Quaternion<T>{-qb.w, -qb.x, -qb.y, -qb.z};
+        dot = -dot;
+    }
+
+    if (dot > static_cast<T>(k_slerpDotThreshold)) {
+        return Quaternion<T>{
+            qa.w + clampedT * (qb.w - qa.w),
+            qa.x + clampedT * (qb.x - qa.x),
+            qa.y + clampedT * (qb.y - qa.y),
+            qa.z + clampedT * (qb.z - qa.z),
+        }
+            .normalized();
+    }
+
+    const T safeDot = dot > T{1} ? T{1} : dot;
+    const T theta0 = std::acos(safeDot);
+    const T sinTheta0 = std::sin(theta0);
+    const T theta = theta0 * clampedT;
+    const T s0 = std::sin(theta0 - theta) / sinTheta0;
+    const T s1 = std::sin(theta) / sinTheta0;
+
+    return Quaternion<T>{
+        s0 * qa.w + s1 * qb.w,
+        s0 * qa.x + s1 * qb.x,
+        s0 * qa.y + s1 * qb.y,
+        s0 * qa.z + s1 * qb.z,
+    }
+        .normalized();
+}
+
 constexpr double degreesToRadians(double f_degrees) noexcept {
     return f_degrees * k_degToRadFactor;
 }

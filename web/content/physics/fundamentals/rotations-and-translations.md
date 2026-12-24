@@ -12,9 +12,9 @@ If you pause and think about this, you are simply moving objects (yourself inclu
 
 Our solar system is a neat stack of nested frames. Start at the **Sun**, jump to **Earth** (where we describe positions with latitude, longitude, and altitude), step inside an **airplane**, and walk from seat `22Z` up to `1A` because you got an upgrade. Every motion you make is measured relative to the frame you are standing in, which itself is moving inside a larger frame.
 
-So one of the core questions in physics and aerospace engineering is: **how do I translate and rotate an aircraft in 3D from a comfortable chair while drinking coffee and listening to a favorite white-noise playlist?**
+That brings us to a core question in physics and aerospace engineering. **How do you translate and rotate an aircraft in 3D from a comfortable chair while drinking coffee and listening to your favorite white-noise playlist?**
 
-The answer is a mathematical toolkit built from **linear algebra, trigonometry, and a dash of imaginary numbers** (complex numbers in 2D, and quaternions in 3D). You do not need to be a grandmaster of mathematics to understand it; treat each formula below as a step-by-step recipe you can test directly in the interactive demos.
+The answer is a mathematical toolkit built from **linear algebra, trigonometry, and a dash of imaginary numbers** (complex numbers in 2D, and quaternions in 3D). You do not need to be a grandmaster of mathematics to understand it. Just treat each formula below as a step-by-step recipe you can test directly in the interactive demos.
 
 ---
 
@@ -26,7 +26,7 @@ Assuming the first number is $x$ (horizontal, right is $+1$) and the second is $
 
 $$\vec{p}_{\text{new}} = \vec{p}_{\text{old}} + \Delta\vec{p}$$
 
-Starting at `[2, 2]`, two steps right (`[+1, 0]`) and two steps up (`[0, +1]`) land you straight at the shop: `[2, 2] + [1, 0] + [1, 0] + [0, 1] + [0, 1] = [4, 4]`. Walk the **Console 2000** grid below and watch the step table record every move:
+Starting at `[2, 2]`, two steps right (`[+1, 0]`) and two steps up (`[0, +1]`) land you straight at the shop, `[2, 2] + [1, 0] + [1, 0] + [0, 1] + [0, 1] = [4, 4]`. Walk the **Console 2000** grid below and watch the step table record every move.
 
 {{demo:rotation-2d-translate}}
 
@@ -36,13 +36,13 @@ Starting at `[2, 2]`, two steps right (`[+1, 0]`) and two steps up (`[0, +1]`) l
 
 Now, what if you want to **rotate** an object around its pivot point *and* **translate** it across the screen? Adding a constant vector slides every corner by the exact same amount, so translation alone can never turn a shape.
 
-To rotate any 2D point $(x_0, y_0)$ counter-clockwise by an angle $\theta$ around its local pivot, we first multiply it by a **$2 \times 2$ rotation matrix**, and only then add the translation vector $(t_x, t_y)$:
+To rotate any 2D point $(x_0, y_0)$ counter-clockwise by an angle $\theta$ around its local pivot, we first multiply it by a **$2 \times 2$ rotation matrix**. Only after that do we add the translation vector $(t_x, t_y)$.
 
 $$\begin{bmatrix} x' \\ y' \end{bmatrix} = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix} \begin{bmatrix} x_0 \\ y_0 \end{bmatrix} + \begin{bmatrix} t_x \\ t_y \end{bmatrix}$$
 
 Why does order matter even here? Because rotating first turns the dinosaur in place around its own center, and adding $(t_x, t_y)$ afterward places that rotated dinosaur at its new position on the desert. If you translated first and rotated around the origin `(0, 0)` afterward, the dinosaur would swing in a giant orbit instead of spinning on its own feet!
 
-In the **Console 2000** mini-game below, use the D-Pad to slide our pixel-art dinosaur around its prehistoric desert, press **`A (+45°)`** or **`B (-45°)`** to rotate it step by step, and watch every translation and rotation appear in the live step table. *(Fair warning: if you crank the spin all the way to `360°`, the dinosaur might have some strong feelings about it.)*
+In the **Console 2000** mini-game below, use the D-Pad to slide our pixel-art dinosaur around its prehistoric desert, and press **`A (+45°)`** or **`B (-45°)`** to turn it step by step. Watch every translation and rotation appear in the live step table. If you crank the spin all the way to `360°`, the dinosaur might have some strong feelings about it.
 
 {{demo:rotation-2d-dino}}
 
@@ -72,7 +72,7 @@ $$\cos 30^\circ \approx 0.866, \quad \sin 30^\circ = 0.500, \qquad \cos 40^\circ
 
 $$R_x(30^\circ) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0.866 & -0.500 \\ 0 & 0.500 & 0.866 \end{bmatrix}, \qquad R_y(40^\circ) = \begin{bmatrix} 0.766 & 0 & 0.643 \\ 0 & 1 & 0 \\ -0.643 & 0 & 0.766 \end{bmatrix}$$
 
-*Why did the minus sign flip corners between $R_x$ and $R_y$?* By the right-hand rule ($X \to Y \to Z \to X$), a positive rotation around $X$ turns $Y$ toward $+Z$ (so $-\sin$ sits at row 2, column 3), while a positive rotation around $Y$ turns $Z$ toward $+X$, flipping $+\sin$ to row 1, column 3 and $-\sin$ to row 3, column 1. Both keep $\det(R) = +1$ and preserve lengths and angles.
+*Why did the minus sign flip corners between $R_x$ and $R_y$?* By the right-hand rule ($X \to Y \to Z \to X$), a positive rotation around $X$ turns $Y$ toward $+Z$, placing $-\sin$ at row 2, column 3. A positive rotation around $Y$ turns $Z$ toward $+X$, which flips $+\sin$ to row 1, column 3 and $-\sin$ to row 3, column 1. Both keep $\det(R) = +1$ and preserve lengths and angles.
 
 **Step 3: Multiply them in sequence (Row $\times$ Column).** To apply **Pitch ($30^\circ$) first, then Yaw ($40^\circ$)**, we multiply $R_y(40^\circ)\,R_x(30^\circ)$ (remember that matrix transformations read right-to-left, so the matrix on the right acts on $\vec{v}$ first). Each entry $(i, j)$ is the dot product of Row $i$ of $R_y$ with Column $j$ of $R_x$:
 
@@ -95,17 +95,19 @@ Euler angles behave like three nested mechanical rings (gimbals). When **Pitch h
 
 ### Approach B: Quaternions (The Ultimate Boss, Step-by-Step)
 
-Enter **quaternions** ($q = w + x\mathbf{i} + y\mathbf{j} + z\mathbf{k}$), the 4D cousins of 2D imaginary numbers. A unit quaternion encodes any 3D rotation around a unit axis $\vec{u} = (u_x, u_y, u_z)$ by angle $\theta$ using the **half-angle** $\theta / 2$:
+Enter **quaternions** ($q = w + x\mathbf{i} + y\mathbf{j} + z\mathbf{k}$), the 4D cousins of 2D complex numbers ($e^{i\theta} = \cos\theta + i\sin\theta$). A unit quaternion encodes any 3D rotation around a unit axis $\vec{u} = (u_x, u_y, u_z)$ by angle $\theta$ using the **half-angle** $\theta / 2$:
 
 $$q = \cos\frac{\theta}{2} + \sin\frac{\theta}{2}\,(u_x\mathbf{i} + u_y\mathbf{j} + u_z\mathbf{k}), \qquad |q| = \sqrt{w^2 + x^2 + y^2 + z^2} = 1$$
 
-Let's compute the exact same **`Pitch = 30°` followed by `Yaw = 40°`** step by step so you can match every number in Demo B below:
+Why does $\theta / 2$ appear instead of $\theta$? Because rotating a 3D vector $\vec{v}$ uses the sandwich product $\vec{v}' = q\,\vec{v}\,q^{-1}$. Each half of that product applies $\theta / 2$, so together they rotate $\vec{v}$ by the full angle $\theta$.
+
+Let's compute the exact same **`Pitch = 30°` followed by `Yaw = 40°`** step by step so you can match every number in Demo B below.
 
 **Step 1: Build each single-axis quaternion using half-angles.**
 - For `Pitch = 30°` around $X$ $\vec{u} = (1, 0, 0)$, the half-angle is $15^\circ$: $\cos 15^\circ \approx 0.966$, $\sin 15^\circ \approx 0.259$, giving $q_x(30^\circ) = [0.966,\; 0.259\mathbf{i},\; 0,\; 0]$.
 - For `Yaw = 40°` around $Y$ $\vec{u} = (0, 1, 0)$, the half-angle is $20^\circ$: $\cos 20^\circ \approx 0.940$, $\sin 20^\circ \approx 0.342$, giving $q_y(40^\circ) = [0.940,\; 0,\; 0.342\mathbf{j},\; 0]$.
 
-**Step 2: Multiply them with the Hamilton product ($q_y \cdot q_x$).** Remember the imaginary basis rules ($\mathbf{i}^2 = \mathbf{j}^2 = \mathbf{k}^2 = -1$ and $\mathbf{j}\mathbf{i} = -\mathbf{k}$):
+**Step 2: Multiply them with the Hamilton product ($q_y \cdot q_x$).** Remember the imaginary basis rules, $\mathbf{i}^2 = \mathbf{j}^2 = \mathbf{k}^2 = -1$ and $\mathbf{j}\mathbf{i} = -\mathbf{k}$.
 
 $$q = (0.940 + 0.342\mathbf{j})(0.966 + 0.259\mathbf{i})$$
 
@@ -118,9 +120,39 @@ $$q = (0.940 + 0.342\mathbf{j})(0.966 + 0.259\mathbf{i})$$
 
 $$q = [0.908,\; 0.243\mathbf{i},\; 0.330\mathbf{j},\; -0.089\mathbf{k}] \;\xrightarrow{\texttt{toMat3()}}\; \begin{bmatrix} 0.766 & 0.321 & 0.557 \\ 0.000 & 0.866 & -0.500 \\ -0.643 & 0.383 & 0.663 \end{bmatrix}$$
 
-Because unit quaternions live smoothly on a 4D hypersphere ($S^3$), **gimbal lock disappears completely**. Pitch straight to `90°`, then drag anywhere inside the 3D sky below to keep yawing and rolling freely! *(We will unpack the full quaternion algebra in a dedicated blog post soon.)*
+Because unit quaternions live smoothly on a 4D hypersphere ($S^3$), **gimbal lock disappears completely**. Pitch straight to `90°`, then drag anywhere inside the 3D sky below to keep yawing and rolling freely. We will unpack the full quaternion algebra in a dedicated blog post soon.
 
 {{demo:rotation-f117-quat}}
+
+#### Interpolating on a Sphere: SLERP vs. Euler & Matrix Lerp
+
+When you need to interpolate smoothly between two orientations $A$ and $B$, **SLERP** (Spherical Linear Interpolation) computes the **shortest great-circle path** across the surface of the unit sphere at constant angular speed using our compiled C++20 `rbwd::math` WebAssembly engine:
+
+$$q(t) = \frac{\sin\big((1-t)\theta_0\big)}{\sin\theta_0}\,q_A + \frac{\sin(t\theta_0)}{\sin\theta_0}\,q_B, \qquad \cos\theta_0 = q_A \cdot q_B$$
+
+- **Euler angle Lerp:** stays on the sphere's surface ($|v| = 1$), yet curves away from the shortest great-circle arc. In the example below, that detour adds roughly **20% extra path length**.
+- **Why 20% matters in aerospace:** on a spacecraft or aircraft executing an attitude slew, a 20% longer path means ~20% more RCS propellant or reaction-wheel torque, longer settling times before sensors can lock back onto a target, and unwanted off-axis pointing along the way.
+- **Matrix Lerp ($(1-t)R_A + t R_B$):** cuts a straight chord **inside** the sphere instead of staying on its surface, which breaks orthogonality ($\det(R) < 1$) and shrinks the rotated object unless you re-orthogonalize at every step.
+
+{{demo:rotation-sphere-slerp}}
+
+In short, SLERP gives automated guidance and animation a simple, predictable model of where the aircraft nose is at any $t$. You could reproduce the same path with Euler angles, but you would have to build a much more complex interpolation model instead of blending along a single great circle.
+
+### Approach C: Bring Your Own Matrix, Quaternion, or Euler Angles!
+
+Now it is your turn to drive the **F-117A Nighthawk** directly with your own numbers. Switch between **3x3 Matrix**, **Quaternion `[w, x, y, z]`**, and **Euler Angles (X, Y, Z)** with custom axis ordering, then click **Apply to F-117A**. Your active orientation carries over whenever you switch modes, and you can export a ready-to-run **C++20**, **Python**, or **JavaScript** snippet right below.
+
+{{demo:rotation-f117-byo}}
+
+---
+
+### Quick Summary: Which Representation Should You Pick?
+
+- **Euler Angles (`Roll, Pitch, Yaw`):** Easy for humans to read and type in UIs, yet order-dependent and vulnerable to gimbal lock near `±90°` pitch.
+- **3x3 Rotation Matrices ($R \in SO(3)$):** Great for transforming batches of vectors and feeding GPUs, at the cost of 9 numbers and keeping $R^T R = I$ under numerical drift.
+- **Unit Quaternions ($q \in S^3$):** Compact (4 numbers), free of gimbal lock, and ideal for smooth interpolation and physics integration.
+
+Next up, we will chain multiple rotations and link translations together to control multi-joint **robotic arms** using Forward Kinematics.
 
 ---
 *Copyright (c) 2026 Fontão Coelho (⛲🐇) — MIT*
