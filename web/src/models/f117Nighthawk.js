@@ -58,6 +58,7 @@ export function loadF117NighthawkModel(f_parent, f_onLoaded) {
       }
       child.geometry.computeVertexNormals();
     });
+    obj.rotation.y = Math.PI;
     f_parent.add(obj);
     if (f_onLoaded) f_onLoaded();
   });

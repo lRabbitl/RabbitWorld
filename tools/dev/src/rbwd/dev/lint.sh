@@ -14,7 +14,7 @@ run_clang_tidy() {
         echo "No non-test C++ source files found under engine/."
         return 0
     fi
-    clang-tidy "${cpp_files[@]}" -- -std=c++20 -I.
+    clang-tidy "${cpp_files[@]}" -- -std=c++20 -I. -Iengine/core/include -Iengine/math/include -Iengine/orbital/include
 }
 
 if command -v clang-tidy >/dev/null 2>&1; then

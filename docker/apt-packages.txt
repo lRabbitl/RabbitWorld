@@ -7,5 +7,6 @@ ca-certificates
 clang-format
 clang-tidy
 curl
+emscripten
 git
 python3

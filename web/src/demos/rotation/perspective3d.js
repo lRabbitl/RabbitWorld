@@ -259,7 +259,6 @@ export function mountRotationPerspectiveDemo(f_host) {
   statueView.scene.add(person);
 
   let appleYawDeg = 0;
-  let applePitchDeg = 0;
   let statueWalkDeg = 0;
 
   const normalizeAngleDeg = (f_deg) => ((((f_deg + 180) % 360) + 360) % 360) - 180;
@@ -267,7 +266,7 @@ export function mountRotationPerspectiveDemo(f_host) {
   const updateApple = () => {
     const wrapped = Math.round(normalizeAngleDeg(appleYawDeg));
     appleLbl.textContent = `${wrapped}°`;
-    appleGroup.rotation.set(degToRad(applePitchDeg), degToRad(appleYawDeg), 0);
+    appleGroup.rotation.set(0, degToRad(appleYawDeg), 0);
     appleReadout.innerHTML =
       Math.abs(wrapped) > K_BRUISE_VISIBILITY_DEG
         ? `<span style="color:#ff9e64">Unknown tenant found, ewwww!</span>`
@@ -285,14 +284,12 @@ export function mountRotationPerspectiveDemo(f_host) {
     statueView.renderer.render(statueView.scene, statueView.camera);
   };
 
-  attachDirectDragRotation(appleView.renderer.domElement, (dx, dy) => {
+  attachDirectDragRotation(appleView.renderer.domElement, (dx) => {
     appleYawDeg += dx * K_DRAG_DEG_PER_PX;
-    applePitchDeg = Math.min(K_MAX_APPLE_PITCH_DEG, Math.max(-K_MAX_APPLE_PITCH_DEG, applePitchDeg + dy * K_DRAG_DEG_PER_PX));
     updateApple();
   });
   appleView.renderer.domElement.addEventListener("dblclick", () => {
     appleYawDeg = 0;
-    applePitchDeg = 0;
     updateApple();
   });
 

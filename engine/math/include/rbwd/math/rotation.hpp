@@ -20,6 +20,9 @@ inline constexpr double k_halfAngleFactor = 0.5;
 /// Double-product multiplier (2.0) used in quaternion-to-matrix conversion.
 inline constexpr double k_quatMatrixDoubleFactor = 2.0;
 
+/// Dot-product threshold above which SLERP falls back to normalized linear interpolation.
+inline constexpr double k_slerpDotThreshold = 0.9995;
+
 /// 2D Cartesian point or displacement vector.
 template <typename T = double>
 struct Vec2 {
@@ -141,6 +144,16 @@ struct Quaternion {
     /// Converts this unit quaternion to an equivalent 3x3 orthogonal rotation matrix.
     /// @return Equivalent 3x3 rotation matrix.
     [[nodiscard]] Mat3<T> toMat3() const noexcept;
+
+    /// Computes shortest-path spherical linear interpolation (SLERP) between two quaternions on
+    /// S^3. Physical principle: Follows a constant-angular-velocity geodesic arc without Euler
+    /// wobble.
+    /// @param f_a Start orientation quaternion.
+    /// @param f_b End orientation quaternion.
+    /// @param f_t Interpolation parameter clamped to [0, 1].
+    /// @return Interpolated unit quaternion.
+    [[nodiscard]] static Quaternion slerp(const Quaternion& f_a, const Quaternion& f_b,
+                                          T f_t) noexcept;
 };
 
 /// Converts an angle from degrees to radians.

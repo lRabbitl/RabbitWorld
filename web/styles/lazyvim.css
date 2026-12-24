@@ -80,12 +80,38 @@ body {
   overflow-y: auto;
 }
 .neotree-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   color: var(--blue);
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 0.05em;
   margin-bottom: 10px;
 }
+.neotree-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg);
+  border-radius: 4px;
+  padding: 1px 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+}
+.neotree-toggle:hover { border-color: var(--blue); color: var(--blue); }
+.neotree.collapsed {
+  width: 34px;
+  padding: 10px 4px;
+  overflow: hidden;
+}
+.neotree.collapsed .neotree-title,
+.neotree.collapsed .tree-list {
+  display: none;
+}
+.tree-folder.collapsible { cursor: pointer; user-select: none; }
+.tree-folder.collapsible:hover { color: var(--fg); }
+.tree-hidden { display: none; }
 .tree-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .tree-folder { color: var(--purple); font-size: 12px; padding: 3px 6px; }
 .tree-folder.muted { color: var(--muted); }
@@ -285,6 +311,21 @@ body {
 .rot-panel-title { font-size: 12px; color: var(--blue); font-weight: 600; }
 .rot-matrix-panel pre { margin: 0; font-size: 11.5px; color: var(--fg); overflow-x: auto; }
 .dino-table-wrap { max-height: 115px; }
+.byo-grid-3x3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.byo-grid-quat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.byo-grid-3x3 input, .byo-grid-quat input { width: 100%; background: var(--bg-hl); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; font-family: inherit; font-size: 12px; }
+.byo-grid-quat label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--fg-dim); }
+.byo-euler-box { display: flex; flex-direction: column; gap: 8px; }
+.byo-grid-euler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.byo-grid-euler label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--fg-dim); }
+.byo-grid-euler input { width: 100%; background: var(--bg-hl); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; font-family: inherit; font-size: 12px; }
+.byo-seq-list { display: flex; flex-direction: column; gap: 4px; }
+.byo-seq-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg-hl); border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 12px; }
+.byo-seq-btns { display: flex; gap: 4px; }
+.byo-seq-btns button { padding: 2px 6px; font-size: 10px; }
+.byo-snippet-box { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+.byo-snippet-box select { background: var(--bg-hl); color: var(--fg); border: 1px solid var(--border); padding: 4px 8px; font-family: inherit; font-size: 12px; border-radius: 4px; }
+.byo-snippet-code { margin: 0; background: #0d0e15; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 11.5px; color: var(--fg); overflow-x: auto; }
 .rot-axes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 #pkm-canvas, #dino-canvas { width: 100%; height: auto; border: 2px solid #090c10; border-radius: 4px; image-rendering: pixelated; }
 .gbc-shell { flex: 1.15; min-width: 260px; border-radius: 12px 12px 28px 12px; padding: 12px; border: 2px solid #1f2335; box-shadow: inset 0 2px 0 rgba(255,255,255,0.12), 0 8px 20px rgba(0,0,0,0.4); display: flex; flex-direction: column; gap: 10px; }

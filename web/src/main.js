@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Fontão Coelho (⛲🐇)
 
-import { mountFundamentalsDemos } from "./demos/fundamentalsRegistry.js?v=65";
+import { mountFundamentalsDemos } from "./demos/fundamentalsRegistry.js?v=77";
+import { initRotationWasm } from "./physics/rotationPort.js?v=77";
 import { renderMarkdown } from "./core/markdown.js?v=55";
 import { OrbitViewport3D } from "./demos/orbital/orbit3d.js?v=53";
 import { K_J_TO_MJ } from "./physics/constants.js?v=53";
@@ -239,6 +240,37 @@ function animate(f_now) {
 }
 
 async function boot() {
+  initRotationWasm("wasm/rbwd_rotation.wasm").catch(() => {});
+  const neotreeEl = document.getElementById("neotree");
+  const neotreeToggleBtn = document.getElementById("neotree-toggle");
+  if (neotreeEl && neotreeToggleBtn) {
+    neotreeToggleBtn.addEventListener("click", () => {
+      const collapsed = neotreeEl.classList.toggle("collapsed");
+      neotreeToggleBtn.textContent = collapsed ? "»" : "«";
+      neotreeToggleBtn.title = collapsed ? "Expand Explorer" : "Collapse Explorer";
+    });
+  }
+  document.querySelectorAll(".tree-folder[data-folder]").forEach((folderEl) => {
+    folderEl.addEventListener("click", () => {
+      const folder = folderEl.dataset.folder;
+      const isOpen = folderEl.dataset.open !== "false";
+      const nextOpen = !isOpen;
+      folderEl.dataset.open = String(nextOpen);
+      folderEl.textContent = folderEl.textContent.replace(isOpen ? "▾" : "▸", nextOpen ? "▾" : "▸");
+      document.querySelectorAll(`[data-parent~="${folder}"]`).forEach((child) => {
+        if (!nextOpen) {
+          child.classList.add("tree-hidden");
+        } else {
+          const parents = (child.dataset.parent || "").split(/\s+/).filter(Boolean);
+          const allParentsOpen = parents.every((p) => {
+            const pEl = document.querySelector(`.tree-folder[data-folder="${p}"]`);
+            return !pEl || pEl.dataset.open !== "false";
+          });
+          child.classList.toggle("tree-hidden", !allParentsOpen);
+        }
+      });
+    });
+  });
   const resp = await fetch("content/pages.json", { cache: "no-store" });
   pages = await resp.json();
   window.addEventListener("hashchange", () => {
