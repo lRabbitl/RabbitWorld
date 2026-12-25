@@ -3,12 +3,12 @@
 
 import * as THREE from "three";
 
-const K_TWILIGHT_SKY_COLOR = 0x161d31;
-const K_DESERT_FOG_DENSITY = 0.022;
-const K_DESERT_SAND_COLOR = 0x3b2f2c;
-const K_DESERT_MESA_COLOR = 0x2a2122;
-const K_LAKEBED_COLOR = 0x4b3f39;
-const K_DESERT_SIZE = 90;
+const K_CLEAR_SKY_COLOR = 0x263859;
+const K_DESERT_FOG_DENSITY = 0.018;
+const K_DESERT_SAND_COLOR = 0x5c4738;
+const K_DESERT_MESA_COLOR = 0x3d2e26;
+const K_LAKEBED_COLOR = 0x6e5a4a;
+const K_DESERT_SIZE = 140;
 const K_DESERT_SEGMENTS = 28;
 const K_DESERT_FLAT_RADIUS = 12;
 const K_DESERT_BASE_Y = -1.2;
@@ -20,15 +20,15 @@ const K_MESA_SPECS = [
 ];
 
 /**
- * Populates `f_scene` with a low-poly twilight Nevada / Groom Lake desert terrain, lakebed, and mesas.
+ * Populates `f_scene` with a low-poly clear-sky Nevada / Groom Lake desert terrain, lakebed, and mesas.
  * @param {THREE.Scene} f_scene Target Three.js scene.
  * @returns {void}
  */
 export function buildTwilightNevadaDesert(f_scene) {
-  f_scene.background = new THREE.Color(K_TWILIGHT_SKY_COLOR);
-  f_scene.fog = new THREE.FogExp2(K_TWILIGHT_SKY_COLOR, K_DESERT_FOG_DENSITY);
+  f_scene.background = new THREE.Color(K_CLEAR_SKY_COLOR);
+  f_scene.fog = new THREE.FogExp2(K_CLEAR_SKY_COLOR, K_DESERT_FOG_DENSITY);
 
-  f_scene.add(new THREE.HemisphereLight(0xa5b4fc, 0x27201e, 1.05));
+  f_scene.add(new THREE.HemisphereLight(0xdbeafe, 0x6b5344, 1.25));
   const moonLight = new THREE.DirectionalLight(0xe0f2fe, 1.65);
   moonLight.position.set(14, 22, 12);
   f_scene.add(moonLight);

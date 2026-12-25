@@ -58,7 +58,9 @@ export function loadF117NighthawkModel(f_parent, f_onLoaded) {
       }
       child.geometry.computeVertexNormals();
     });
-    obj.rotation.y = Math.PI;
+    // Orient OBJ (-Z nose, +Y up) into Robotics Z-Up (+X nose, +Y left wing, +Z up)
+    obj.rotation.order = "ZYX";
+    obj.rotation.set(Math.PI / 2, 0, -Math.PI / 2);
     f_parent.add(obj);
     if (f_onLoaded) f_onLoaded();
   });

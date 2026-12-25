@@ -49,11 +49,11 @@ The UI SHALL provide a `Fmt:` selector (`space-dot`, `dot-comma`, `none-dot`) ap
 - **THEN** equations render crisply with KaTeX and the 2D canvases render at native HiDPI resolution without blurry stretching
 
 ### Requirement: Fundamentals of Rotation Page, 3D Asset Directory, and Interactive Demos
-`web/` SHALL include `web/assets/models/` for 3D portfolio assets (`f117a_nighthawk_1to1.obj`) and `web/content/physics/fundamentals/rotations-and-translations.md` linked in the LazyVim explorer and tabs, with modular interactive demos behind a `RotationPort` boundary (`web/src/physics/rotationPort.js`).
+`web/` SHALL include `web/assets/models/` for 3D portfolio assets (`f117a_nighthawk_1to1.obj`) and `web/content/physics/fundamentals/rotations-and-translations.md` linked in the LazyVim explorer and tabs, using the **Robotics Z-Up** convention (`+X` Red Nose/Roll, `+Y` Green Left Wing/Pitch, `+Z` Blue Sky/Yaw) with explicit color-coded axis legends, active vs. passive inverse transforms ($R^T$, $q^{-1}$), and Demo B initialized at `Pitch = 30°, Yaw = 40°`.
 
 #### Scenario: Exploring Perspective, 2D Grid/Dino Rotation, and 3D F-117 Nighthawk Demos
 - **WHEN** a user opens `physics/fundamentals/rotations-and-translations.md`
-- **THEN** the page renders (1) an interactive 3D Apple vs. Museum Statue perspective demo, (2) a 2D Pokémon-style `[2,2] -> [4,4]` translation mini-game with a live step table, (3) a 2D Box/Mini-Dino rotation demo (`30°, 45°, 90°, 180°, 225°`) with the max-spin extinction/meteorite easter egg, and (4) two 3D F-117 Nighthawk viewports airborne over a procedural low-poly Nevada desert landscape comparing Euler rotation matrix order-dependence/gimbal lock against singularity-free quaternions
+- **THEN** the page renders all 2D and 3D demos in Robotics Z-Up with explicit `+X/+Y/+Z` axis legends and both Demo A and Demo B initialized at `Pitch = 30°, Yaw = 40°`
 
 ### Requirement: Bring Your Own 3x3 Matrix, Quaternion, or Permutable Euler F-117A Sandbox
 `web/content/physics/fundamentals/rotations-and-translations.md` SHALL provide `{{demo:rotation-f117-byo}}` (`mountF117ByoDemo`) supporting `3x3 Matrix`, `Quaternion [w, x, y, z]`, and `Euler Angles (X, Y, Z)` with Up/Down axis-order buttons, cross-mode state persistence, a single `Reset` button matching default `0°` Euler values, live validity diagnostics, and a centered 3D F-117A Nighthawk with graduated axes.
@@ -93,6 +93,12 @@ The UI SHALL provide a `Fmt:` selector (`space-dot`, `dot-comma`, `none-dot`) ap
 #### Scenario: Comparing SLERP, Euler Lerp, and Matrix Lerp paths on a 3D sphere
 - **WHEN** a user scrubs `t` from `0` to `1` or clicks **Play** in `{{demo:rotation-sphere-slerp}}`
 - **THEN** the sphere displays the cyan SLERP geodesic (`|v|=1`), the amber Euler Lerp curve (with angular deviation), and the violet Matrix Lerp chord (`|v|<1`, `det(R)<1`)
+
+---
+*Copyright (c) 2026 Fontão Coelho (⛲🐇) — MIT*
+
+---
+*Copyright (c) 2026 Fontão Coelho (⛲🐇) — MIT*
 
 ---
 *Copyright (c) 2026 Fontão Coelho (⛲🐇) — MIT*
