@@ -155,18 +155,18 @@ function rotZMat(f_rad) {
 }
 
 /**
- * Composes a 3x3 rotation matrix from aircraft Euler angles in Three.js body coordinates
- * (X = Pitch wing-to-wing, Y = Yaw vertical up, Z = Roll nose-to-tail).
- * @param {number} f_rollDeg Roll around Z (nose-to-tail) in degrees.
- * @param {number} f_pitchDeg Pitch around X (wing-to-wing) in degrees.
- * @param {number} f_yawDeg Yaw around Y (vertical up) in degrees.
+ * Composes a 3x3 rotation matrix from aircraft Euler angles in Robotics Z-Up body coordinates
+ * (X = Roll nose forward, Y = Pitch left wing, Z = Yaw sky up).
+ * @param {number} f_rollDeg Roll around +X (nose forward) in degrees.
+ * @param {number} f_pitchDeg Pitch around +Y (left wing) in degrees.
+ * @param {number} f_yawDeg Yaw around +Z (sky up) in degrees.
  * @param {'PYR'|'YPR'|'RPY'} f_order Multiplication order identifier.
  * @returns {number[][]} Combined 3x3 orthogonal rotation matrix.
  */
 export function composeEulerMatrix(f_rollDeg, f_pitchDeg, f_yawDeg, f_order) {
-  const rRoll = rotZMat(degToRad(f_rollDeg));
-  const rPitch = rotXMat(degToRad(f_pitchDeg));
-  const rYaw = rotYMat(degToRad(f_yawDeg));
+  const rRoll = rotXMat(degToRad(f_rollDeg));
+  const rPitch = rotYMat(degToRad(f_pitchDeg));
+  const rYaw = rotZMat(degToRad(f_yawDeg));
   if (f_order === "PYR") {
     return mat3Multiply(rYaw, mat3Multiply(rPitch, rRoll));
   }

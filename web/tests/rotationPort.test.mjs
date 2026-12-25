@@ -123,7 +123,7 @@ test("initRotationWasm loads compiled C++20 rbwd_rotation.wasm and computes exac
   assert.equal(ok, true);
   assert.equal(isRotationWasmReady(), true);
 
-  const mWasm = composeEulerSequence({ x: 30, y: 40, z: 0 }, ["x", "y", "z"]);
+  const mWasm = composeEulerSequence({ x: 0, y: 30, z: 40 }, ["x", "y", "z"]);
   const mRef = composeEulerMatrix(0, 30, 40, "PYR");
   assertMatClose(mWasm, mRef);
 

@@ -116,14 +116,26 @@ function createGraduatedAxesGroup(f_opacity) {
   return group;
 }
 
+const K_AXIS_LEGEND_HTML =
+  '<div class="demo-readout" style="margin-top:4px;"><span style="color:#f7768e">■ +X (Red): Nose (Roll)</span> · <span style="color:#9ece6a">■ +Y (Green): Left Wing (Pitch)</span> · <span style="color:#7dcfff">■ +Z (Blue): Sky (Yaw)</span></div>';
+
+function createRoboticsWorldFrame(f_altitude = K_F117_ALTITUDE) {
+  const frame = new THREE.Group();
+  frame.position.set(0, f_altitude, 0);
+  frame.setRotationFromMatrix(
+    new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1),
+  );
+  return frame;
+}
+
 /**
- * Creates a twilight Nevada desert stage with an airborne F-117A Nighthawk pivot.
+ * Creates a twilight Nevada desert stage with a Robotics Z-Up reference frame for the F-117A.
  * @param {HTMLElement} f_stageEl Target DOM container for the WebGL canvas.
  * @param {number} f_heightPx Logical height (px).
  * @param {number} f_minW Minimum width (px).
  * @param {number} f_defW Fallback width (px).
  * @param {() => void} [f_onModelLoaded] Optional callback invoked once the F-117A `.obj` loads.
- * @returns {{scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer, pivot: THREE.Group}} Scene objects.
+ * @returns {{scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer, pivot: THREE.Group, roboticsFrame: THREE.Group}} Scene objects.
  */
 function createNighthawkDesertStage(f_stageEl, f_heightPx, f_minW, f_defW, f_onModelLoaded) {
   const stage = createThreeStage(f_stageEl, {
@@ -135,48 +147,51 @@ function createNighthawkDesertStage(f_stageEl, f_heightPx, f_minW, f_defW, f_onM
   stage.camera.position.set(K_CAM_OFFSET_X, K_F117_ALTITUDE + K_CAM_OFFSET_Y, K_CAM_OFFSET_Z);
   stage.camera.lookAt(0, K_F117_ALTITUDE, 0);
 
+  const roboticsFrame = createRoboticsWorldFrame(K_F117_ALTITUDE);
+  stage.scene.add(roboticsFrame);
+
   const pivot = new THREE.Group();
-  pivot.position.set(0, K_F117_ALTITUDE, 0);
   pivot.add(new THREE.AxesHelper(K_AXES_HELPER_LEN));
   loadF117NighthawkModel(pivot, () => {
     if (f_onModelLoaded) f_onModelLoaded();
     else stage.renderer.render(stage.scene, stage.camera);
   });
-  stage.scene.add(pivot);
+  roboticsFrame.add(pivot);
 
-  return { ...stage, pivot };
+  return { ...stage, pivot, roboticsFrame };
 }
 
 /**
- * Mounts three side-by-side F-117A Nighthawk mini-viewports demonstrating Roll (Z), Pitch (X), and Yaw (Y).
+ * Mounts three side-by-side F-117A Nighthawk mini-viewports demonstrating Roll (X), Pitch (Y), and Yaw (Z).
  * @param {HTMLElement} f_host Container element where the demo card will be rendered.
  * @returns {void}
  */
 export function mountF117AxesDemo(f_host) {
   f_host.innerHTML = `
     <div class="demo-card">
-      <div class="demo-title">Visualizing the Three 3D Axes: Roll (Z), Pitch (X) &amp; Yaw (Y)</div>
+      <div class="demo-title">Visualizing the Three Robotics Z-Up Axes: Roll (X), Pitch (Y) &amp; Yaw (Z)</div>
       <div class="rot-axes-grid">
         <div class="rot-panel-box">
-          <div class="rot-panel-title">Roll (Z-axis) — Tilt Wings</div>
+          <div class="rot-panel-title">Roll (+X Red) — Tilt Wings</div>
           <div class="rot-canvas-3d" id="axis-roll-stage"></div>
         </div>
         <div class="rot-panel-box">
-          <div class="rot-panel-title">Pitch (X-axis) — Nose Up/Down</div>
+          <div class="rot-panel-title">Pitch (+Y Green) — Nose Up/Down</div>
           <div class="rot-canvas-3d" id="axis-pitch-stage"></div>
         </div>
         <div class="rot-panel-box">
-          <div class="rot-panel-title">Yaw (Y-axis) — Nose Left/Right</div>
+          <div class="rot-panel-title">Yaw (+Z Blue) — Nose Left/Right</div>
           <div class="rot-canvas-3d" id="axis-yaw-stage"></div>
         </div>
       </div>
+      ${K_AXIS_LEGEND_HTML}
     </div>
   `;
 
   const specs = [
-    { id: "#axis-roll-stage", axis: "z" },
-    { id: "#axis-pitch-stage", axis: "x" },
-    { id: "#axis-yaw-stage", axis: "y" },
+    { id: "#axis-roll-stage", axis: "x" },
+    { id: "#axis-pitch-stage", axis: "y" },
+    { id: "#axis-yaw-stage", axis: "z" },
   ];
 
   const views = specs.map(({ id, axis }) => {
@@ -214,22 +229,22 @@ export function mountF117EulerDemo(f_host) {
     <div class="demo-card">
       <div class="demo-title">3D Demo A: F-117A Nighthawk — Euler Rotation Matrices (Drag Jet Directly!)</div>
       <div class="demo-row">
-        <label>Roll (Z): <strong id="eul-r-lbl">0°</strong>
+        <label>Roll (X): <strong id="eul-r-lbl">0°</strong>
           <input id="eul-r" type="range" min="-180" max="180" step="1" value="0" />
         </label>
-        <label>Pitch (X): <strong id="eul-p-lbl">30°</strong>
+        <label>Pitch (Y): <strong id="eul-p-lbl">30°</strong>
           <input id="eul-p" type="range" min="-90" max="90" step="1" value="30" />
         </label>
-        <label>Yaw (Y): <strong id="eul-y-lbl">40°</strong>
+        <label>Yaw (Z): <strong id="eul-y-lbl">40°</strong>
           <input id="eul-y" type="range" min="-180" max="180" step="1" value="40" />
         </label>
       </div>
       <div class="demo-row">
         <label>Rotation Sequence:
           <select id="eul-order">
-            <option value="PYR" selected>Pitch (X) then Yaw (Y) [R_y · R_x · R_z]</option>
-            <option value="YPR">Yaw (Y) then Pitch (X) [R_x · R_y · R_z]</option>
-            <option value="RPY">Pitch (X) then Roll (Z) then Yaw (Y)</option>
+            <option value="PYR" selected>Pitch (Y) then Yaw (Z) [R_z · R_y · R_x]</option>
+            <option value="YPR">Yaw (Z) then Pitch (Y) [R_y · R_z · R_x]</option>
+            <option value="RPY">Pitch (Y) then Roll (X) then Yaw (Z)</option>
           </select>
         </label>
         <button class="nv-btn" id="eul-gimbal">Trigger Gimbal Lock (90° Pitch)</button>
@@ -241,6 +256,7 @@ export function mountF117EulerDemo(f_host) {
           <div class="rot-panel-title">3x3 Rotation Matrix (R)</div>
           <pre id="eul-mat"></pre>
           <div class="demo-readout" id="eul-status"></div>
+          ${K_AXIS_LEGEND_HTML}
         </div>
       </div>
     </div>
@@ -326,12 +342,12 @@ export function mountF117QuaternionDemo(f_host) {
     <div class="demo-card">
       <div class="demo-title">3D Demo B: F-117A Nighthawk — Quaternions (Drag Inside 3D/4D Space!)</div>
       <div class="demo-row">
-        <button class="nv-btn" data-axis="z" data-dir="1">Roll +15°</button>
-        <button class="nv-btn" data-axis="z" data-dir="-1">Roll -15°</button>
-        <button class="nv-btn" data-axis="x" data-dir="1">Pitch +15°</button>
-        <button class="nv-btn" data-axis="x" data-dir="-1">Pitch -15°</button>
-        <button class="nv-btn" data-axis="y" data-dir="1">Yaw +15°</button>
-        <button class="nv-btn" data-axis="y" data-dir="-1">Yaw -15°</button>
+        <button class="nv-btn" data-axis="x" data-dir="1">Roll +15°</button>
+        <button class="nv-btn" data-axis="x" data-dir="-1">Roll -15°</button>
+        <button class="nv-btn" data-axis="y" data-dir="1">Pitch +15°</button>
+        <button class="nv-btn" data-axis="y" data-dir="-1">Pitch -15°</button>
+        <button class="nv-btn" data-axis="z" data-dir="1">Yaw +15°</button>
+        <button class="nv-btn" data-axis="z" data-dir="-1">Yaw -15°</button>
         <button class="nv-btn" id="quat-pitch90">Pitch 90° + Yaw</button>
         <button class="nv-btn" id="quat-reset">Reset</button>
       </div>
@@ -342,6 +358,7 @@ export function mountF117QuaternionDemo(f_host) {
           <pre id="quat-vec"></pre>
           <pre id="quat-mat"></pre>
           <div class="demo-readout">Drag anywhere in the sky to rotate freely without gimbal lock!</div>
+          ${K_AXIS_LEGEND_HTML}
         </div>
       </div>
     </div>
@@ -351,7 +368,7 @@ export function mountF117QuaternionDemo(f_host) {
   const vecEl = f_host.querySelector("#quat-vec");
   const matEl = f_host.querySelector("#quat-mat");
 
-  const { scene, camera, renderer, pivot } = createNighthawkDesertStage(
+  const { scene, camera, renderer, pivot, roboticsFrame } = createNighthawkDesertStage(
     stageEl,
     K_STAGE_HEIGHT_PX,
     K_MIN_STAGE_W_PX,
@@ -364,10 +381,9 @@ export function mountF117QuaternionDemo(f_host) {
   const defaultAxes = pivot.children.find((ch) => ch.isAxesHelper);
   if (defaultAxes) pivot.remove(defaultAxes);
   const worldRefFrame = createGraduatedAxesGroup(0.32);
-  worldRefFrame.position.set(0, K_F117_ALTITUDE, 0);
-  scene.add(worldRefFrame);
+  roboticsFrame.add(worldRefFrame);
   pivot.add(createGraduatedAxesGroup(0.92));
-  let qState = { w: 1, x: 0, y: 0, z: 0 };
+  let qState = quatMultiply(quatFromAxisAngle(0, 0, 1, 40), quatFromAxisAngle(0, 1, 0, 30));
 
   const update = () => {
     const mat3 = quaternionToMat3(qState);
@@ -379,8 +395,8 @@ export function mountF117QuaternionDemo(f_host) {
   };
 
   attachDirectDragRotation(renderer.domElement, (dx, dy) => {
-    const qYaw = quatFromAxisAngle(0, 1, 0, dx * K_DRAG_SENSITIVITY_DEG);
-    const qPitch = quatFromAxisAngle(1, 0, 0, dy * K_DRAG_SENSITIVITY_DEG);
+    const qYaw = quatFromAxisAngle(0, 0, 1, dx * K_DRAG_SENSITIVITY_DEG);
+    const qPitch = quatFromAxisAngle(0, 1, 0, dy * K_DRAG_SENSITIVITY_DEG);
     qState = quatMultiply(qYaw, quatMultiply(qPitch, qState));
     update();
   });
@@ -396,8 +412,8 @@ export function mountF117QuaternionDemo(f_host) {
   });
 
   f_host.querySelector("#quat-pitch90").addEventListener("click", () => {
-    const qp = quatFromAxisAngle(1, 0, 0, 90);
-    const qy = quatFromAxisAngle(0, 1, 0, 40);
+    const qp = quatFromAxisAngle(0, 1, 0, 90);
+    const qy = quatFromAxisAngle(0, 0, 1, 40);
     qState = quatMultiply(qy, qp);
     update();
   });
@@ -443,14 +459,15 @@ export function mountF117ByoDemo(f_host) {
           </div>
           <div class="byo-euler-box hidden" id="byo-euler-box">
             <div class="byo-grid-euler">
-              <label>X Pitch (°) <input id="byo-ang-x" type="number" step="1" value="0" /></label>
-              <label>Y Yaw (°) <input id="byo-ang-y" type="number" step="1" value="0" /></label>
-              <label>Z Roll (°) <input id="byo-ang-z" type="number" step="1" value="0" /></label>
+              <label>X Roll (°) <input id="byo-ang-x" type="number" step="1" value="0" /></label>
+              <label>Y Pitch (°) <input id="byo-ang-y" type="number" step="1" value="0" /></label>
+              <label>Z Yaw (°) <input id="byo-ang-z" type="number" step="1" value="0" /></label>
             </div>
             <div class="byo-seq-list" id="byo-seq-list"></div>
           </div>
           <button class="nv-btn" id="byo-apply">Apply to F-117A</button>
           <div class="demo-readout" id="byo-status"></div>
+          ${K_AXIS_LEGEND_HTML}
         </div>
       </div>
       <div class="byo-snippet-box">
@@ -486,7 +503,7 @@ export function mountF117ByoDemo(f_host) {
   const matInputs = Array.from(matGridEl.querySelectorAll("input"));
   const quatInputs = Array.from(quatGridEl.querySelectorAll("input"));
 
-  const { scene, camera, renderer, pivot } = createNighthawkDesertStage(
+  const { scene, camera, renderer, pivot, roboticsFrame } = createNighthawkDesertStage(
     stageEl,
     K_STAGE_HEIGHT_PX,
     K_MIN_STAGE_W_PX,
@@ -498,8 +515,7 @@ export function mountF117ByoDemo(f_host) {
   const defaultAxes = pivot.children.find((ch) => ch.isAxesHelper);
   if (defaultAxes) pivot.remove(defaultAxes);
   const worldRefFrame = createGraduatedAxesGroup(0.32);
-  worldRefFrame.position.set(0, K_F117_ALTITUDE, 0);
-  scene.add(worldRefFrame);
+  roboticsFrame.add(worldRefFrame);
   pivot.add(createGraduatedAxesGroup(0.92));
 
   let mode = "mat";
@@ -507,7 +523,7 @@ export function mountF117ByoDemo(f_host) {
   let lastAppliedMat = composeEulerMatrix(0, 0, 0, "PYR");
   let lastAppliedQuat = { w: 1, x: 0, y: 0, z: 0 };
 
-  const axisNames = { x: "X (Pitch)", y: "Y (Yaw)", z: "Z (Roll)" };
+  const axisNames = { x: "X (Roll)", y: "Y (Pitch)", z: "Z (Yaw)" };
 
   const renderSeqList = () => {
     seqListEl.innerHTML = eulerSeq
@@ -672,8 +688,8 @@ export function mountF117ByoDemo(f_host) {
 }
 
 const K_SPHERE_SLERP_ENDPOINTS = {
-  a: { roll: 0, pitch: 25, yaw: -20 },
-  b: { roll: 160, pitch: 40, yaw: 140 },
+  a: { roll: 0, pitch: -30, yaw: 0 },
+  b: { roll: 180, pitch: -30, yaw: 180 },
 };
 
 /**
@@ -730,9 +746,12 @@ export function mountSphereSlerpDemo(f_host) {
   dirLight.position.set(3, 5, 4);
   scene.add(dirLight);
 
+  const roboticsFrame = createRoboticsWorldFrame(0);
+  scene.add(roboticsFrame);
+
   const sphereGroup = new THREE.Group();
-  sphereGroup.position.set(-1.35, 0, 0);
-  scene.add(sphereGroup);
+  sphereGroup.position.set(0, -1.35, 0);
+  roboticsFrame.add(sphereGroup);
 
   const unitSphere = new THREE.Mesh(
     new THREE.SphereGeometry(1, 32, 24),
@@ -753,7 +772,7 @@ export function mountSphereSlerpDemo(f_host) {
   const qA = mat3ToQuaternion(matA);
   const qB = mat3ToQuaternion(matB);
 
-  const vecFromMat = (f_m) => new THREE.Vector3(f_m[0][2], f_m[1][2], f_m[2][2]);
+  const vecFromMat = (f_m) => new THREE.Vector3(f_m[0][0], f_m[1][0], f_m[2][0]);
   const lerpMat3 = (f_t) =>
     matA.map((row, r) => row.map((val, c) => val + f_t * (matB[r][c] - val)));
 
@@ -809,14 +828,14 @@ export function mountSphereSlerpDemo(f_host) {
   sphereGroup.add(dotMat);
 
   const quatJetPivot = new THREE.Group();
-  quatJetPivot.position.set(1.45, 0, 0);
+  quatJetPivot.position.set(0, 1.45, 0);
   quatJetPivot.scale.setScalar(1.1);
-  scene.add(quatJetPivot);
+  roboticsFrame.add(quatJetPivot);
 
   const eulerJetPivot = new THREE.Group();
-  eulerJetPivot.position.set(1.45, 0, 0);
+  eulerJetPivot.position.set(0, 1.45, 0);
   eulerJetPivot.scale.setScalar(1.1);
-  scene.add(eulerJetPivot);
+  roboticsFrame.add(eulerJetPivot);
 
   const cyanJetMat = new THREE.MeshStandardMaterial({
     color: 0x45a3d8,
@@ -833,8 +852,8 @@ export function mountSphereSlerpDemo(f_host) {
     depthWrite: false,
   });
 
-  quatJetPivot.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0), 1.05, 0x7dcfff, 0.15, 0.1));
-  eulerJetPivot.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0), 1.05, 0xff7a59, 0.15, 0.1));
+  quatJetPivot.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1.05, 0x7dcfff, 0.15, 0.1));
+  eulerJetPivot.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1.05, 0xff7a59, 0.15, 0.1));
 
   let playing = false;
   let rafId = null;

@@ -50,11 +50,11 @@ In the **Console 2000** mini-game below, use the D-Pad to slide our pixel-art di
 
 ## 3. The 3D World: Roll, Pitch, Yaw, Euler Matrices & Quaternions
 
-Moving from 2D to 3D sounds intimidating at first, yet the underlying idea is identical. Instead of a single angle $\theta$, we now have **three** perpendicular aircraft axes (matching our 3D scene where $Z$ runs nose-to-tail, $X$ runs wing-to-wing, and $Y$ points straight up):
+Moving from 2D to 3D sounds intimidating at first, yet the underlying idea is identical. Instead of a single angle $\theta$, we now have **three** perpendicular aircraft axes using the standard **Robotics Z-Up** right-handed convention ($+X$ forward/nose, $+Y$ left wing, $+Z$ up to the sky):
 
-- **Roll ($Z$-axis):** tilting the wings up and down around the nose-to-tail axis (like doing a barrel roll).
-- **Pitch ($X$-axis):** pointing the nose up or down around the wing-to-wing axis (climbing or diving).
-- **Yaw ($Y$-axis):** turning the nose left or right around the vertical axis (changing compass heading).
+- **Roll ($X$-axis, Red):** tilting the wings up and down around the nose axis (like doing a barrel roll).
+- **Pitch ($Y$-axis, Green):** pointing the nose up or down around the left-wing axis (climbing or diving).
+- **Yaw ($Z$-axis, Blue):** turning the nose left or right around the vertical sky axis (changing compass heading).
 
 Watch each axis act on its own in the three side-by-side **F-117A Nighthawk** viewports below before we combine them:
 
@@ -62,34 +62,34 @@ Watch each axis act on its own in the three side-by-side **F-117A Nighthawk** vi
 
 ### Approach A: Euler Rotation Matrices (Step-by-Step)
 
-With rotation matrices, you rotate a 3D point $\vec{v}$ by multiplying it by a $3 \times 3$ matrix $R$. Let's work through the exact default numbers in Demo A below (**`Roll = 0°`**, **`Pitch = 30°`**, **`Yaw = 40°`**) so you can see where every single digit in the matrix panel comes from.
+With rotation matrices, you rotate a 3D point $\vec{v}$ by multiplying it by a $3 \times 3$ matrix $R$. And remember the museum statue from the introduction? Rotating the observer around a static object instead of spinning the object itself is simply applying the **inverse** transform ($R^T = R^{-1}$, or $q^{-1}$ for quaternions). Let's work through the exact default numbers in Demo A and Demo B below (**`Roll = 0°`**, **`Pitch = 30°`**, **`Yaw = 40°`**) so you can see where every single digit in the matrix and quaternion panels comes from.
 
 **Step 1: Compute the elementary sines and cosines.**
 
 $$\cos 30^\circ \approx 0.866, \quad \sin 30^\circ = 0.500, \qquad \cos 40^\circ \approx 0.766, \quad \sin 40^\circ \approx 0.643$$
 
-**Step 2: Build the single-axis matrices.** For a Pitch of $30^\circ$ around $X$ and a Yaw of $40^\circ$ around $Y$ (with $R_z(0^\circ) = I$, the identity matrix):
+**Step 2: Build the single-axis matrices.** For a Pitch of $30^\circ$ around $Y$ and a Yaw of $40^\circ$ around $Z$ (with $R_x(0^\circ) = I$, the identity matrix):
 
-$$R_x(30^\circ) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0.866 & -0.500 \\ 0 & 0.500 & 0.866 \end{bmatrix}, \qquad R_y(40^\circ) = \begin{bmatrix} 0.766 & 0 & 0.643 \\ 0 & 1 & 0 \\ -0.643 & 0 & 0.766 \end{bmatrix}$$
+$$R_y(30^\circ) = \begin{bmatrix} 0.866 & 0 & 0.500 \\ 0 & 1 & 0 \\ -0.500 & 0 & 0.866 \end{bmatrix}, \qquad R_z(40^\circ) = \begin{bmatrix} 0.766 & -0.643 & 0 \\ 0.643 & 0.766 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
 
-*Why did the minus sign flip corners between $R_x$ and $R_y$?* By the right-hand rule ($X \to Y \to Z \to X$), a positive rotation around $X$ turns $Y$ toward $+Z$, placing $-\sin$ at row 2, column 3. A positive rotation around $Y$ turns $Z$ toward $+X$, which flips $+\sin$ to row 1, column 3 and $-\sin$ to row 3, column 1. Both keep $\det(R) = +1$ and preserve lengths and angles.
+*Why did the minus sign flip corners between $R_y$ and $R_z$?* By the right-hand rule ($X \to Y \to Z \to X$), a positive rotation around $Y$ turns $Z$ toward $+X$, placing $+\sin$ at row 1, column 3 and $-\sin$ at row 3, column 1. A positive rotation around $Z$ turns $X$ toward $+Y$, placing $-\sin$ at row 1, column 2 and $+\sin$ at row 2, column 1. Both keep $\det(R) = +1$ and preserve lengths and angles.
 
-**Step 3: Multiply them in sequence (Row $\times$ Column).** To apply **Pitch ($30^\circ$) first, then Yaw ($40^\circ$)**, we multiply $R_y(40^\circ)\,R_x(30^\circ)$ (remember that matrix transformations read right-to-left, so the matrix on the right acts on $\vec{v}$ first). Each entry $(i, j)$ is the dot product of Row $i$ of $R_y$ with Column $j$ of $R_x$:
+**Step 3: Multiply them in sequence (Row $\times$ Column).** To apply **Pitch ($30^\circ$) first, then Yaw ($40^\circ$)**, we multiply $R_z(40^\circ)\,R_y(30^\circ)$ (remember that matrix transformations read right-to-left, so the matrix on the right acts on $\vec{v}$ first). Each entry $(i, j)$ is the dot product of Row $i$ of $R_z$ with Column $j$ of $R_y$:
 
-- **Row 1 of result:** $(0.766 \cdot 1 + 0 + 0) = 0.766$, then $(0 + 0 + 0.643 \cdot 0.500) = 0.321$, then $(0 + 0 + 0.643 \cdot 0.866) = 0.557$.
-- **Row 2 of result:** Row 2 of $R_y$ is $[0, 1, 0]$, so it copies Row 2 of $R_x$: $[0.000,\; 0.866,\; -0.500]$.
-- **Row 3 of result:** $(-0.643 \cdot 1 + 0 + 0) = -0.643$, then $(0 + 0 + 0.766 \cdot 0.500) = 0.383$, then $(0 + 0 + 0.766 \cdot 0.866) = 0.663$.
+- **Row 1 of result:** $(0.766 \cdot 0.866 + 0 + 0) = 0.663$, then $(0 - 0.643 + 0) = -0.643$, then $(0.766 \cdot 0.500 + 0 + 0) = 0.383$.
+- **Row 2 of result:** $(0.643 \cdot 0.866 + 0 + 0) = 0.557$, then $(0 + 0.766 + 0) = 0.766$, then $(0.643 \cdot 0.500 + 0 + 0) = 0.321$.
+- **Row 3 of result:** Row 3 of $R_z$ is $[0, 0, 1]$, so it copies Row 3 of $R_y$: $[-0.500,\; 0.000,\; 0.866]$.
 
-Now compare that with the opposite order, **Yaw ($40^\circ$) first, then Pitch ($30^\circ$)**, which computes $R_x(30^\circ)\,R_y(40^\circ)$:
+Now compare that with the opposite order, **Yaw ($40^\circ$) first, then Pitch ($30^\circ$)**, which computes $R_y(30^\circ)\,R_z(40^\circ)$:
 
-$$R_{\text{pitch}\to\text{yaw}} = \begin{bmatrix} 0.766 & 0.321 & 0.557 \\ 0.000 & 0.866 & -0.500 \\ -0.643 & 0.383 & 0.663 \end{bmatrix} \;\neq\; R_{\text{yaw}\to\text{pitch}} = \begin{bmatrix} 0.766 & 0.000 & 0.643 \\ 0.321 & 0.866 & -0.383 \\ -0.557 & 0.500 & 0.663 \end{bmatrix}$$
+$$R_{\text{pitch}\to\text{yaw}} = \begin{bmatrix} 0.663 & -0.643 & 0.383 \\ 0.557 & 0.766 & 0.321 \\ -0.500 & 0.000 & 0.866 \end{bmatrix} \;\neq\; R_{\text{yaw}\to\text{pitch}} = \begin{bmatrix} 0.663 & -0.557 & 0.500 \\ 0.643 & 0.766 & 0.000 \\ -0.383 & 0.321 & 0.866 \end{bmatrix}$$
 
 Because matrix multiplication is **not commutative** ($A B \neq B A$), the two paths end in different attitudes and different matrices. Switch **Rotation Sequence** in Demo A below to verify every entry live!
 
 #### What is Gimbal Lock (and how to trigger it below)?
-Euler angles behave like three nested mechanical rings (gimbals). When **Pitch hits `±90°`**, the inner **Roll ($Z$)** ring rotates straight onto the exact same plane as the outer **Yaw ($Y$)** ring. Two axes collapse into one, and you **lose a degree of freedom**.
+Euler angles behave like three nested mechanical rings (gimbals). When **Pitch hits `±90°`**, the inner **Roll ($X$)** ring rotates straight onto the exact same plane as the outer **Yaw ($Z$)** ring. Two axes collapse into one, and you **lose a degree of freedom**.
 
-**Try it right in Demo A below:** click **Trigger Gimbal Lock (90° Pitch)** (or drag the jet straight up to `90°`), then drag **Roll (Z)** and **Yaw (Y)** back and forth. You will see both sliders spin the Nighthawk around the exact same vertical axis instead of giving you two independent turns!
+**Try it right in Demo A below:** click **Trigger Gimbal Lock (90° Pitch)** (or drag the jet straight up to `90°`), then drag **Roll (X)** and **Yaw (Z)** back and forth. You will see both sliders spin the Nighthawk around the exact same vertical axis instead of giving you two independent turns!
 
 {{demo:rotation-f117-euler}}
 
@@ -104,21 +104,21 @@ Why does $\theta / 2$ appear instead of $\theta$? Because rotating a 3D vector $
 Let's compute the exact same **`Pitch = 30°` followed by `Yaw = 40°`** step by step so you can match every number in Demo B below.
 
 **Step 1: Build each single-axis quaternion using half-angles.**
-- For `Pitch = 30°` around $X$ $\vec{u} = (1, 0, 0)$, the half-angle is $15^\circ$: $\cos 15^\circ \approx 0.966$, $\sin 15^\circ \approx 0.259$, giving $q_x(30^\circ) = [0.966,\; 0.259\mathbf{i},\; 0,\; 0]$.
-- For `Yaw = 40°` around $Y$ $\vec{u} = (0, 1, 0)$, the half-angle is $20^\circ$: $\cos 20^\circ \approx 0.940$, $\sin 20^\circ \approx 0.342$, giving $q_y(40^\circ) = [0.940,\; 0,\; 0.342\mathbf{j},\; 0]$.
+- For `Pitch = 30°` around $Y$ $\vec{u} = (0, 1, 0)$, the half-angle is $15^\circ$: $\cos 15^\circ \approx 0.966$, $\sin 15^\circ \approx 0.259$, giving $q_y(30^\circ) = [0.966,\; 0,\; 0.259\mathbf{j},\; 0]$.
+- For `Yaw = 40°` around $Z$ $\vec{u} = (0, 0, 1)$, the half-angle is $20^\circ$: $\cos 20^\circ \approx 0.940$, $\sin 20^\circ \approx 0.342$, giving $q_z(40^\circ) = [0.940,\; 0,\; 0,\; 0.342\mathbf{k}]$.
 
-**Step 2: Multiply them with the Hamilton product ($q_y \cdot q_x$).** Remember the imaginary basis rules, $\mathbf{i}^2 = \mathbf{j}^2 = \mathbf{k}^2 = -1$ and $\mathbf{j}\mathbf{i} = -\mathbf{k}$.
+**Step 2: Multiply them with the Hamilton product ($q_z \cdot q_y$).** Remember the imaginary basis rules, $\mathbf{i}^2 = \mathbf{j}^2 = \mathbf{k}^2 = -1$ and $\mathbf{k}\mathbf{j} = -\mathbf{i}$.
 
-$$q = (0.940 + 0.342\mathbf{j})(0.966 + 0.259\mathbf{i})$$
+$$q = (0.940 + 0.342\mathbf{k})(0.966 + 0.259\mathbf{j})$$
 
 - **Scalar part ($w$):** $0.940 \times 0.966 = 0.908$
-- **$\mathbf{i}$ component ($x$):** $0.940 \times 0.259 = 0.243\mathbf{i}$
-- **$\mathbf{j}$ component ($y$):** $0.342 \times 0.966 = 0.330\mathbf{j}$
-- **$\mathbf{k}$ component ($z$):** $0.342\mathbf{j} \times 0.259\mathbf{i} = -(0.342 \times 0.259)\mathbf{k} = -0.089\mathbf{k}$
+- **$\mathbf{i}$ component ($x$):** $0.342\mathbf{k} \times 0.259\mathbf{j} = -(0.342 \times 0.259)\mathbf{i} = -0.089\mathbf{i}$
+- **$\mathbf{j}$ component ($y$):** $0.940 \times 0.259 = 0.243\mathbf{j}$
+- **$\mathbf{k}$ component ($z$):** $0.342 \times 0.966 = 0.330\mathbf{k}$
 
-**Step 3: Convert back to a $3 \times 3$ matrix when rendering.** Plugging $q = [0.908, 0.243, 0.330, -0.089]$ into `rbwd::math::Quaternion::toMat3()` ($R_{00} = 1 - 2(y^2 + z^2) = 1 - 2(0.109 + 0.008) = 0.766$, etc.) reproduces the **exact same** rotation matrix as Demo A:
+**Step 3: Convert back to a $3 \times 3$ matrix when rendering.** Plugging $q = [0.908, -0.089, 0.243, 0.330]$ into `rbwd::math::Quaternion::toMat3()` ($R_{00} = 1 - 2(y^2 + z^2) = 1 - 2(0.059 + 0.109) = 0.663$, etc.) reproduces the **exact same** rotation matrix as Demo A:
 
-$$q = [0.908,\; 0.243\mathbf{i},\; 0.330\mathbf{j},\; -0.089\mathbf{k}] \;\xrightarrow{\texttt{toMat3()}}\; \begin{bmatrix} 0.766 & 0.321 & 0.557 \\ 0.000 & 0.866 & -0.500 \\ -0.643 & 0.383 & 0.663 \end{bmatrix}$$
+$$q = [0.908,\; -0.089\mathbf{i},\; 0.243\mathbf{j},\; 0.330\mathbf{k}] \;\xrightarrow{\texttt{toMat3()}}\; \begin{bmatrix} 0.663 & -0.643 & 0.383 \\ 0.557 & 0.766 & 0.321 \\ -0.500 & 0.000 & 0.866 \end{bmatrix}$$
 
 Because unit quaternions live smoothly on a 4D hypersphere ($S^3$), **gimbal lock disappears completely**. Pitch straight to `90°`, then drag anywhere inside the 3D sky below to keep yawing and rolling freely. We will unpack the full quaternion algebra in a dedicated blog post soon.
 
@@ -130,8 +130,8 @@ When you need to interpolate smoothly between two orientations $A$ and $B$, **SL
 
 $$q(t) = \frac{\sin\big((1-t)\theta_0\big)}{\sin\theta_0}\,q_A + \frac{\sin(t\theta_0)}{\sin\theta_0}\,q_B, \qquad \cos\theta_0 = q_A \cdot q_B$$
 
-- **Euler angle Lerp:** stays on the sphere's surface ($|v| = 1$), yet curves away from the shortest great-circle arc. In the example below, that detour adds roughly **20% extra path length**.
-- **Why 20% matters in aerospace:** on a spacecraft or aircraft executing an attitude slew, a 20% longer path means ~20% more RCS propellant or reaction-wheel torque, longer settling times before sensors can lock back onto a target, and unwanted off-axis pointing along the way.
+- **Euler angle Lerp:** stays on the sphere's surface ($|v| = 1$), yet curves away from the shortest great-circle arc. In the example below, that detour adds roughly **30% extra path length**.
+- **Why 30% matters in aerospace:** on a spacecraft or aircraft executing an attitude slew, a 30% longer path means ~30% more RCS propellant or reaction-wheel torque, longer settling times before sensors can lock back onto a target, and unwanted off-axis pointing along the way.
 - **Matrix Lerp ($(1-t)R_A + t R_B$):** cuts a straight chord **inside** the sphere instead of staying on its surface, which breaks orthogonality ($\det(R) < 1$) and shrinks the rotated object unless you re-orthogonalize at every step.
 
 {{demo:rotation-sphere-slerp}}
