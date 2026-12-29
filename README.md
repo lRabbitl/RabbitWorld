@@ -1,19 +1,19 @@
 # RabbitWorld
 
-**RabbitWorld** is an open-source portfolio where I develop scientific computing in C++ (`rbwd::`) designed to be demonstrable directly from a web browser.
+**RabbitWorld** is my open-source portfolio where I build scientific computing in C++ (`rbwd::`) designed to run and be demonstrable directly from a web browser.
 
 - **Live Portfolio:** https://lrabbitl.github.io/RabbitWorld/
 - **Architecture & ConOps:** [CONOPS.md](docs/architecture/CONOPS.md) · [SYSTEM_ARCHITECTURE.md](docs/architecture/SYSTEM_ARCHITECTURE.md)
 
-> **IDE-Agnostic by Design:** RabbitWorld is intentionally **not coupled to any specific IDE** or editor. There are no required `.vscode/`, `.idea/`, or editor-specific project files—you can use Neovim, VS Code, CLion, Zed, Emacs, or a plain terminal. Everything needed to build, test, and serve the project lives reproducibly in [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), and [MODULE.bazel](MODULE.bazel).
+> **IDE-Agnostic by Design:** I intentionally keep RabbitWorld **free from any specific IDE**. There are no `.vscode/`, `.idea/`, or editor-specific config files here. Whether I am in Neovim, a plain terminal, VS Code, or CLion, everything I need to build, test, and serve my code lives reproducibly in [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), and [MODULE.bazel](MODULE.bazel).
 
 ---
 
-## Spec-Driven Development (OpenSpec + LLMs)
+## My Spec-Driven Workflow (OpenSpec + LLMs)
 
-RabbitWorld is a **strictly spec-driven repository**. Even when you are not using an LLM, **every change—without exception—must have an OpenSpec specification** explaining *why* the change exists and *what* behavior it guarantees.
+RabbitWorld is **strictly spec-driven**. Even when I'm not using an LLM, **every single change I make must have an OpenSpec specification** explaining *why* it exists and *what* behavior it guarantees.
 
-LLMs play a central role here as engineering partners—from exploring ideas to writing specs, implementing code, and verifying against acceptance scenarios—and their use is **actively encouraged**.
+LLMs are my go-to engineering partners here, from exploring ideas to drafting specs, writing code, and verifying scenarios, and I actively lean on them across the whole lifecycle.
 
 ### OpenSpec Lifecycle
 
@@ -27,56 +27,56 @@ flowchart LR
     F --> G["Main Specs Updated<br/>(openspec/specs/)"]
 ```
 
-### How a Spec Is Defined
+### How I Define a Spec
 
-Each change lives under `openspec/changes/<change-name>/` and contains four artifacts:
+Every change lives under `openspec/changes/<change-name>/` with four artifacts:
 
-1. **`proposal.md`** — States **Why** the change is needed and **What Changes** at a high level.
-2. **`specs/<domain>/spec.md`** — **Delta Specs** using `## ADDED`, `## MODIFIED`, or `## REMOVED Requirements`. Every requirement must have at least one `#### Scenario:` block written in `WHEN` / `THEN` form.
-3. **`design.md`** — Technical architecture, math/API choices, and trade-offs.
-4. **`tasks.md`** — Ordered `- [ ]` implementation checklist that guides execution and review.
+1. **`proposal.md`**: states **Why** I am making the change and **What Changes** at a high level.
+2. **`specs/<domain>/spec.md`**: **Delta Specs** using `## ADDED`, `## MODIFIED`, or `## REMOVED Requirements`. Each requirement has at least one `#### Scenario:` block written in `WHEN` / `THEN` form.
+3. **`design.md`**: my technical architecture, math/API choices, and trade-offs.
+4. **`tasks.md`**: an ordered `- [ ]` checklist that drives implementation and review.
 
-### Using OpenSpec: LLM Skills & CLI Commands
+### How I Use OpenSpec (LLM Skills & CLI)
 
-Whether you drive the workflow through an AI coding assistant or directly from the terminal, the steps are identical:
+Whether I drive the flow with an AI coding agent or straight from my terminal, the steps are the same:
 
 | Phase | LLM Skill (Slash Command) | OpenSpec CLI Command |
 | :--- | :--- | :--- |
 | **Explore ideas & trade-offs** | `/openspec-explore` | `openspec list` / `openspec show <spec>` |
 | **Create & define a change** | `/openspec-propose` | `openspec new change <name>` |
 | **Check & validate specs** | `/openspec-update-change` | `openspec status --change <name>` · `openspec validate <name>` |
-| **Implement from spec** | `/openspec-apply-change` | *(LLM or human works through `tasks.md`)* |
+| **Implement from spec** | `/openspec-apply-change` | *(I or the LLM work through `tasks.md`)* |
 | **Sync & archive when done** | `/openspec-archive-change` | `openspec archive <name> -y` · `openspec validate --specs` |
 
-**How an LLM implements a spec here:**
-1. Invoke `/openspec-explore` to align on requirements before touching code.
-2. Invoke `/openspec-propose` (or `openspec new change <name>`) to generate `proposal.md`, delta `specs/`, `design.md`, and `tasks.md`.
-3. Once the spec passes `openspec validate <name>`, invoke `/openspec-apply-change` so the LLM reads the spec + `tasks.md`, implements each task, and runs the test/lint gates.
-4. Finish with `/openspec-archive-change` (or `openspec archive <name> -y`) to merge the delta specs into `openspec/specs/` and archive the change history.
+**How an LLM implements a spec for me:**
+1. I run `/openspec-explore` to stress-test my idea before touching any code.
+2. I run `/openspec-propose` (or `openspec new change <name>`) to generate `proposal.md`, delta `specs/`, `design.md`, and `tasks.md`.
+3. Once `openspec validate <name>` passes, I invoke `/openspec-apply-change` so the LLM reads the spec + `tasks.md`, writes the implementation, and runs all test and lint gates.
+4. I finish with `/openspec-archive-change` (or `openspec archive <name> -y`) to merge the deltas into `openspec/specs/` and archive the change.
 
 ---
 
-## Recommended Development Process
+## My Development Setup & Build Process
 
 ### 1. First-Time Setup
 
-Prerequisites: **Git** and **Docker** (`docker compose`), plus **Python 3** if you run local preview/doc scripts directly on the host.
+What I need on a fresh machine: **Git**, **Docker** (`docker compose`), and **Python 3** for local preview and doc checks.
 
 ```bash
-# Clone the repository
+# Clone my repository
 git clone https://github.com/lRabbitl/RabbitWorld.git
 cd RabbitWorld
 
-# Build the reproducible C++20 + Bazel dev container
+# Build my reproducible C++20 + Bazel dev container
 docker compose build dev
 
-# Install Git quality gates (pre-commit, commit-msg, pre-push)
+# Install my Git quality gates (pre-commit, commit-msg, pre-push)
 bash tools/dev/src/rbwd/dev/install_hooks.sh
 ```
 
 ### 2. Building & Testing C++20 (and General Checks)
 
-All C++20 targets (`engine/`) are built out-of-tree with Bazel (`-std=c++20 -Wall -Wextra -Wpedantic -Werror`):
+All my C++20 targets (`engine/`) compile out-of-tree with Bazel (`-std=c++20 -Wall -Wextra -Wpedantic -Werror`):
 
 ```bash
 # Build all C++20 libraries and targets inside the container
@@ -93,18 +93,16 @@ python3 tools/dev/src/rbwd/dev/check_docs.py --root .
 openspec validate --specs
 ```
 
-*(If you have `bazel`, `clang-format`, and `clang-tidy` installed natively on your host, you can run `bazel test //...` directly without `docker compose`.)*
+### 3. Serving My Portfolio Locally
 
-### 3. Serving the Web Portfolio Locally
-
-`web/` is pure static HTML/CSS/ES-modules (no bundler required) and runs in any browser:
+`web/` is pure static HTML/CSS/ES-modules (zero bundler overhead) and runs in any browser:
 
 ```bash
-# Start the local HTTP preview server (default port: 8080)
+# Start my local HTTP preview server (default port: 8080)
 bash tools/dev/src/rbwd/dev/serve_web.sh 8080
 ```
 
-Then open **http://localhost:8080** in your browser (or `http://<your-host-ip>:8080` from another device on the same LAN). Pushing merged changes to `main` automatically deploys `web/` to **GitHub Pages**.
+Then I open **http://localhost:8080** in my browser (or `http://<host-ip>:8080` from my laptop on the same network). Whenever I merge to `main`, GitHub Pages deploys `web/` live automatically.
 
 ## License
 
